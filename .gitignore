@@ -8,3 +8,4 @@ android/local.properties
 android/app/src/main/assets/
 research/cache/
 research/out/
+__pycache__/
