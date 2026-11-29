@@ -1,0 +1,55 @@
+name: Sonar data collection sync
+# Phase 0 of Sonar Next. Daily: copies the finished days of the server's data collector (server/collector.py →
+# https://ashraf.zedshub.net/c) into the `research-data` branch under collect/, so the history outlives the server.
+# Weekly (and on demand): research/archive_check.py — what Binance's free archive holds, and the survivorship-free
+# coin list. Needs the repo secret SONAR_READ_TOKEN (the server's read-only key; never in the repo).
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '23 1 * * *'      # every day 03:23 Cairo
+  push:
+    branches: [dev]
+    paths: ['research/archive_check.py', '.github/workflows/collect-sync.yml']
+permissions:
+  contents: write
+concurrency: { group: research-data-write, cancel-in-progress: false }
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.12' }
+      - name: Archive coverage + survivorship-free universe (Sundays, manual runs, pushes)
+        continue-on-error: true
+        run: |
+          if [ "${{ github.event_name }}" = "schedule" ] && [ "$(date -u +%u)" != "7" ]; then echo "not Sunday — skip"; exit 0; fi
+          python research/archive_check.py --out /tmp/out && cat /tmp/out/archive-coverage.md >> $GITHUB_STEP_SUMMARY
+      - name: Download finished collector days
+        continue-on-error: true
+        env:
+          K: ${{ secrets.SONAR_READ_TOKEN }}
+        run: |
+          mkdir -p /tmp/collect
+          if [ -z "$K" ]; then echo "no SONAR_READ_TOKEN secret — skip"; exit 0; fi
+          curl -fsS --max-time 60 "https://ashraf.zedshub.net/c?k=$K" -o /tmp/list.json || { echo "server list not reachable"; exit 0; }
+          python - <<'EOF'
+          import json, datetime
+          L = json.load(open('/tmp/list.json'))
+          today = datetime.datetime.utcnow().strftime('%Y-%m-%d')
+          open('/tmp/want.txt', 'w').write('\n'.join(f['name'] for f in L.get('files', []) if not f['name'].startswith(today)))
+          print('collector:', json.dumps(L.get('status'), ensure_ascii=False))
+          EOF
+          while read -r n; do [ -n "$n" ] && curl -fsS --max-time 300 "https://ashraf.zedshub.net/c/$n?k=$K" -o "/tmp/collect/$n" || true; done < /tmp/want.txt
+          ls -la /tmp/collect
+      - name: Publish to research-data
+        run: |
+          git config user.name "sonar-research"; git config user.email "sonar-research@users.noreply.github.com"
+          git fetch origin research-data || true
+          if git rev-parse --verify origin/research-data >/dev/null 2>&1; then git checkout -q -B research-data origin/research-data; else git checkout -q --orphan research-data; git rm -rq --cached . ; rm -rf web server android mac .github; fi
+          mkdir -p collect research
+          for f in /tmp/collect/*.jsonl.gz; do [ -e "$f" ] || continue; n=$(basename "$f"); [ -e "collect/$n" ] || cp "$f" collect/; done
+          cp /tmp/out/archive-coverage.json /tmp/out/archive-coverage.md /tmp/out/universe.json research/ 2>/dev/null || true
+          git add collect research/archive-coverage.json research/archive-coverage.md research/universe.json 2>/dev/null || true
+          git commit -qm "data collection sync $(date -u +%Y-%m-%d)" && git push -q origin research-data || echo "nothing new"

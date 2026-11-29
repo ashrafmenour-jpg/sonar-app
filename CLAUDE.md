@@ -16,6 +16,10 @@ Owner: Ashraf (Arabic, Egyptian dialect in replies; code comments in English). H
 - Read-only checks: `/status.json?k=<READ_TOKEN>`, `/f/diagnosis?k=…` (also `/f/learning`, `/f/all`, `/f/errors`). Ashraf gives the token in chat; never store it in the repo.
 - The sandbox shell cannot reach it; WebFetch can.
 
+## Server code (since 30 Nov 2026)
+- The container runs `server/launch.py` (baked), which runs the REPO copies of `server/runner.py` and `server/collector.py`; runner.py exits by itself after a pull that changes it, so server code also arrives with the 20-min update (no rebuild). launch.py, the Dockerfile and docker-compose.yml still need Ahmed (`docker compose up -d --build`).
+- `server/collector.py` (Sonar Next phase 0) writes `/data/collect/YYYY-MM-DD.jsonl.gz`; `/c?k=<READ_TOKEN>` lists them; `.github/workflows/collect-sync.yml` copies finished days to `research-data/collect/` daily (needs the repo secret SONAR_READ_TOKEN — set by Ahmed; the proxy cannot set secrets).
+
 ## Research discipline (agreed 18 Nov 2026)
 1. **No new live engines/filters until the historical test has a verdict.** New ideas go into `research/rules.json` first.
 2. Rules are **pre-registered**: add a new id, never edit a rule that already has results. `research/backtest.py` runs weekly on GitHub

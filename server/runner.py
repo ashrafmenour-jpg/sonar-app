@@ -276,7 +276,10 @@ class Brain:
                     if time.time() - last_snap > SNAP_MIN * 60: await self.snapshot(); last_snap = time.time()
                     if time.time() - last_pull > PULL_MIN * 60:
                         last_pull = time.time()
-                        if await asyncio.get_event_loop().run_in_executor(None, pull):
+                        changed = await asyncio.get_event_loop().run_in_executor(None, pull)
+                        if runner_updated():   # a newer runner.py arrived with the pull → hand over to it (launch.py starts it again)
+                            note('تحديث لبرنامج السيرفر نفسه — بيعيد تشغيل نفسه'); await self.stop(); os._exit(0)
+                        if changed:
                             await self.page.evaluate('try { store.flushAll(); } catch (e) {}')
                             await self.page.goto(APP_URL, wait_until='load', timeout=120000); ST['version'] = web_version()
                             await self.send({'t': 'note', 'msg': f'Sonar اتحدّث لنسخة {ST["version"]}'})
@@ -315,6 +318,33 @@ def pull():
     ST['last_pull'] = time.time(); new = web_version()
     if new != old: note(f'تحديث جديد من GitHub: {old} ← {new}'); return True
     return False
+
+SELF = os.path.abspath(__file__); SELF_HASH = hashlib.sha256(open(SELF, 'rb').read()).hexdigest()
+def runner_updated():
+    """True when this runner was started from the pulled repo and the repo now holds a different runner.py that compiles"""
+    rp = os.path.join(REPO, 'server', 'runner.py')
+    if not SELF.startswith(os.path.join(os.path.abspath(REPO), 'server')) or not os.path.exists(rp): return False
+    try:
+        if hashlib.sha256(open(rp, 'rb').read()).hexdigest() == SELF_HASH: return False
+        compile(open(rp, encoding='utf-8').read(), rp, 'exec'); return True
+    except Exception: return False
+
+COL = os.path.join(DATA, 'collect')
+def collector_status():
+    try: s = json.load(open(os.path.join(COL, '_status.json')))
+    except Exception: return {'ok': False, 'msg': 'جامع البيانات لسه ما اشتغلش'}
+    age = time.time() - s.get('last', 0) / 1000
+    return {'ok': age < 900, 'آخر جولة من': f'{age / 60:.0f} دقيقة', 'صفوف': s.get('rows'), 'عملات': s.get('syms'), 'حسب البورصة': s.get('by_ex'), 'أخطاء': s.get('errors')}
+async def h_collect(req):
+    """/c → list of collected days (JSON) · /c/<day>.jsonl.gz → the file. Read token or login."""
+    if not (authed(req) or can_read(req)): raise web.HTTPForbidden()
+    n = os.path.basename(req.match_info.get('n', '') or '')
+    if not n:
+        L = sorted(f for f in os.listdir(COL) if f.endswith('.jsonl.gz')) if os.path.isdir(COL) else []
+        return web.json_response({'files': [{'name': f, 'bytes': os.path.getsize(os.path.join(COL, f))} for f in L], 'status': collector_status()})
+    p = os.path.join(COL, n)
+    if not n.endswith('.jsonl.gz') or not os.path.isfile(p): raise web.HTTPNotFound()
+    return web.FileResponse(p, headers={'Content-Disposition': f'attachment; filename="{n}"'})
 
 NET_CHECKS = {'Binance Futures': 'https://fapi.binance.com/fapi/v1/ping', 'Binance Spot': 'https://api.binance.com/api/v3/ping',
               'Bybit': 'https://api.bybit.com/v5/market/time', 'OKX': 'https://www.okx.com/api/v5/public/time',
@@ -437,7 +467,7 @@ def status():
     return {'alive': time.time() - ST['last_beat'] < 180, 'نسخة Sonar': ST['version'] or web_version(),
             'شغال من': f'{(time.time() - ST["started"]) / 3600:.1f} ساعة', 'آخر نبضة': f'{time.time() - ST["last_beat"]:.0f} ث' if ST['last_beat'] else '—',
             'إعادة تشغيل المتصفح': ST['browser_starts'], 'أخطاء آخر ساعة': len(ST['errors_1h']), 'فاتحين دلوقتي': len(BRAIN.viewers),
-            'آخر ملفات': f(ST['last_snap']), 'آخر سحب تحديث': f(ST['last_pull']), 'net': ST['net'], 'notes': list(ST['notes'])}
+            'آخر ملفات': f(ST['last_snap']), 'آخر سحب تحديث': f(ST['last_pull']), 'جامع البيانات': collector_status(), 'net': ST['net'], 'notes': list(ST['notes'])}
 async def h_status(req):
     if not (authed(req) or (can_read(req) and req.path.endswith('.json'))): raise web.HTTPFound('/login')
     s = status()
@@ -471,6 +501,7 @@ async def main():
     app.router.add_route('*', '/login', h_login); app.router.add_get('/', h_fast); app.router.add_get('/live', h_index); app.router.add_get('/ws', h_ws)
     app.router.add_get('/state', h_state)
     app.router.add_post('/upload', h_upload); app.router.add_get('/f/{k}', h_file); app.router.add_get('/dl/{n}', h_dl)
+    app.router.add_get('/c', h_collect); app.router.add_get('/c/{n}', h_collect)
     app.router.add_get('/status', h_status); app.router.add_get('/status.json', h_status); app.router.add_get('/health', h_health)
     app.router.add_get('/{n}', h_asset)
     r2 = web.AppRunner(app); await r2.setup(); await web.TCPSite(r2, '0.0.0.0', DASH_PORT).start()

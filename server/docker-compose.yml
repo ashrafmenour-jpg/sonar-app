@@ -12,7 +12,7 @@ services:
     volumes:
       - ./data:/data
     shm_size: "1gb"
-    mem_limit: 2g
+    mem_limit: 3g          # was 2g: the page was killed every ~6 h; the VPS has 4 GB
     expose: ["8090"]
   caddy:                       # HTTPS in front of the dashboard (needs a domain pointing to the server)
     image: caddy:2
