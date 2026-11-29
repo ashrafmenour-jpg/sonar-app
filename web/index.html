@@ -16070,6 +16070,36 @@ try { setTimeout(function () { try {
 } catch (e) { console.warn('3.0.52', e); } }, 1500);
 window.SONAR_WEB = '3.0.52';
 } catch (e) { console.warn("baked 3.0.52", e); }
+
+/* ===== baked update 3.0.53 ===== */
+try { setTimeout(function () { try {
+/* Sonar 3.0.53 — 29 Nov: the decision log (real decisions, «ادخل دلوقتي / استنى / لأ») has no entry since 27 Nov 15:38 UTC on the
+   server, though two engines still pass the proof and keep opening training trades. The files can't tell which step goes
+   quiet, so the report now shows the decision pipeline step by step (v3053): when the judge last ran, recent training trades,
+   which engines pass each gate (proof, market state), how many candidates, and how each was classified. Diagnosis only;
+   nothing trades differently. */
+  if (typeof JUDGE === 'undefined' || typeof PICK === 'undefined') return;
+  const W = { runs: 0, lastRun: 0, lastCands: null, lastErr: '', classes: {} };
+  const r0 = JUDGE.run.bind(JUDGE);
+  JUDGE.run = function () { W.runs++; W.lastRun = Date.now(); try { const v = r0.apply(this, arguments);
+      try { W.lastCands = JUDGE.cache.size; const k = {}; for (const c of JUDGE.cache.values()) if (c) k[c.k + ': ' + String(c.why || '').slice(0, 60)] = (k[c.k + ': ' + String(c.why || '').slice(0, 60)] || 0) + 1; W.classes = k; } catch (e) {}
+      return v; } catch (e) { W.lastErr = String(e && e.message || e).slice(0, 160); throw e; } };
+  function probe() { const now = Date.now(), O = (TRN.st.open || []).filter(t => t.src !== PICK.SRC && now - t.t < 6 * 3600e3), srcs = {};
+    for (const t of O) { const k = t.src + (t.sg > 0 ? ' L' : ' S'); if (srcs[k]) continue; let base = null, full = null, reg = null;
+      try { const C = TRN.st.C, e = TRN.ev(C['E|' + t.src]); base = !!(e && e.n >= 30 && e.t >= 2 && e.ha > 0 && e.hb > 0); } catch (e) {}
+      if (!base) continue; try { reg = JUDGE.regOk(t.src, t.sg); } catch (e) {} try { full = !!PICK.proven(t.src, t.sg); } catch (e) { full = 'err'; }
+      srcs[k] = { regOk: reg, proven: full }; }
+    let cands = null, err = ''; try { cands = PICK.cands().length; } catch (e) { err = String(e.message).slice(0, 120); }
+    let reg = null; try { reg = BTR.reg(); } catch (e) {}
+    return { judgeRuns: W.runs, judgeLastRun: W.lastRun ? new Date(W.lastRun).toISOString().slice(0, 16) : null, judgeErr: W.lastErr, lastCache: W.lastCands, classes: W.classes,
+      firstScanDone: !!S.firstScanDone, btrReg: reg, recentTraining: O.length, passBaseTest: srcs, candsNow: cands, candsErr: err,
+      weeklyOversold: (() => { try { return JUDGE.wOS(); } catch (e) { return null; } })(), bOK: (() => { try { return JUDGE.bOK(); } catch (e) { return null; } })(),
+      pendOn: (JUDGE.st.pend || []).filter(p => p.st === 'on').length, dlogLast: (() => { try { const L = (store.get('p22.dlog', { L: [] }).L || []); return L[0] ? new Date(L[0].t).toISOString().slice(0, 16) : null; } catch (e) { return null; } })() }; }
+  window.P3053 = probe;
+  try { const h0 = HC.report.bind(HC); HC.report = function () { const o = h0.apply(this, arguments); try { o.v3053 = probe(); } catch (e) { o.v3053 = { err: String(e.message) }; } return o; }; } catch (e) {}
+} catch (e) { console.warn('3.0.53', e); } }, 2000);
+window.SONAR_WEB = '3.0.53';
+} catch (e) { console.warn("baked 3.0.53", e); }
 </script>
 <div id="ctl" class="ctl" hidden></div>
 </body>
