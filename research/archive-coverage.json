@@ -1,0 +1,200 @@
+{
+ "meta": {
+  "at": "2026-11-29T20:52Z",
+  "usdt_pairs_ever": 776,
+  "still_trading": 523,
+  "delisted": 253,
+  "latest_month": "2026-10"
+ },
+ "coverage": {
+  "futures metrics (OI, long/short, taker)": {
+   "BTCUSDT": {
+    "first": "2020-09-01",
+    "last": "2026-11-28",
+    "files": 2280
+   },
+   "ETHUSDT": {
+    "first": "2021-12-01",
+    "last": "2026-11-28",
+    "files": 1824
+   },
+   "SOLUSDT": {
+    "first": "2021-12-01",
+    "last": "2026-11-28",
+    "files": 1824
+   },
+   "DOGEUSDT": {
+    "first": "2021-12-01",
+    "last": "2026-11-28",
+    "files": 1824
+   },
+   "LINKUSDT": {
+    "first": "2021-12-01",
+    "last": "2026-11-28",
+    "files": 1824
+   }
+  },
+  "futures bookDepth (depth bands)": {
+   "BTCUSDT": {
+    "first": "2023-01-01",
+    "last": "2026-11-28",
+    "files": 1424
+   },
+   "ETHUSDT": {
+    "first": "2023-01-01",
+    "last": "2026-11-28",
+    "files": 1425
+   },
+   "SOLUSDT": {
+    "first": "2023-01-01",
+    "last": "2026-11-28",
+    "files": 1422
+   },
+   "DOGEUSDT": {
+    "first": "2023-01-01",
+    "last": "2026-11-28",
+    "files": 1424
+   },
+   "LINKUSDT": {
+    "first": "2023-01-01",
+    "last": "2026-11-28",
+    "files": 1424
+   }
+  },
+  "futures fundingRate (monthly)": {
+   "BTCUSDT": {
+    "first": "2020-01",
+    "last": "2026-10",
+    "files": 82
+   },
+   "ETHUSDT": {
+    "first": "2020-01",
+    "last": "2026-10",
+    "files": 82
+   },
+   "SOLUSDT": {
+    "first": "2020-09",
+    "last": "2026-10",
+    "files": 74
+   },
+   "DOGEUSDT": {
+    "first": "2020-07",
+    "last": "2026-10",
+    "files": 76
+   },
+   "LINKUSDT": {
+    "first": "2020-01",
+    "last": "2026-10",
+    "files": 82
+   }
+  },
+  "futures premiumIndexKlines 1h (monthly)": {
+   "BTCUSDT": {
+    "first": "2020-01",
+    "last": "2026-10",
+    "files": 82
+   },
+   "ETHUSDT": {
+    "first": "2020-01",
+    "last": "2026-10",
+    "files": 82
+   },
+   "SOLUSDT": {
+    "first": "2020-09",
+    "last": "2026-10",
+    "files": 74
+   },
+   "DOGEUSDT": {
+    "first": "2020-07",
+    "last": "2026-10",
+    "files": 76
+   },
+   "LINKUSDT": {
+    "first": "2020-01",
+    "last": "2026-10",
+    "files": 82
+   }
+  },
+  "futures aggTrades (monthly)": {
+   "BTCUSDT": {
+    "first": "2020-01",
+    "last": "2026-10",
+    "files": 82
+   },
+   "ETHUSDT": {
+    "first": "2020-01",
+    "last": "2026-10",
+    "files": 82
+   },
+   "SOLUSDT": {
+    "first": "2020-09",
+    "last": "2026-10",
+    "files": 74
+   },
+   "DOGEUSDT": {
+    "first": "2020-07",
+    "last": "2026-10",
+    "files": 76
+   },
+   "LINKUSDT": {
+    "first": "2020-01",
+    "last": "2026-10",
+    "files": 82
+   }
+  },
+  "futures klines 1h (monthly)": {
+   "BTCUSDT": {
+    "first": "2020-01",
+    "last": "2026-10",
+    "files": 82
+   },
+   "ETHUSDT": {
+    "first": "2020-01",
+    "last": "2026-10",
+    "files": 82
+   },
+   "SOLUSDT": {
+    "first": "2020-09",
+    "last": "2026-10",
+    "files": 74
+   },
+   "DOGEUSDT": {
+    "first": "2020-07",
+    "last": "2026-10",
+    "files": 76
+   },
+   "LINKUSDT": {
+    "first": "2020-01",
+    "last": "2026-10",
+    "files": 82
+   }
+  },
+  "spot klines 1h (monthly)": {
+   "BTCUSDT": {
+    "first": "2017-08",
+    "last": "2026-10",
+    "files": 111
+   },
+   "ETHUSDT": {
+    "first": "2017-08",
+    "last": "2026-10",
+    "files": 111
+   },
+   "SOLUSDT": {
+    "first": "2020-08",
+    "last": "2026-10",
+    "files": 75
+   },
+   "DOGEUSDT": {
+    "first": "2019-07",
+    "last": "2026-10",
+    "files": 88
+   },
+   "LINKUSDT": {
+    "first": "2019-01",
+    "last": "2026-10",
+    "files": 94
+   }
+  }
+ }
+}
