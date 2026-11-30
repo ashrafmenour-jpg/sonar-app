@@ -16143,6 +16143,25 @@ try { setTimeout(function () { try {
 } catch (e) { console.warn('3.0.54', e); } }, 21000);
 window.SONAR_WEB = '3.0.54';
 } catch (e) { console.warn("baked 3.0.54", e); }
+
+/* ===== baked update 3.0.55 ===== */
+try { setTimeout(function () { try {
+/* Sonar 3.0.55 — 30 Nov: Compass's own export shows that two of the three Compass trades Sonar imported as REAL (3.0.x
+   BETA_CMP_REAL) were simulations there: MAGMA −1R and TA +0.46R are mode 'sim' in Compass's journal; only SEI −0.4R was real.
+   They fed the real-trades warning (win rate, «winners cut at +0.63R»). They are now marked as simulations here too (kept,
+   not deleted), and Compass's new real trade (EVAA long, 29–30 Nov, TP1 at +1.28R, +$12.78) is added. */
+  if (!S || !Array.isArray(S.journal)) return; let ch = 0;
+  const SIM = [['MAGMAUSDT', 1793717746269], ['TAUSDT', null]];
+  for (const x of S.journal) { if (x.mode !== 'real') continue;
+    for (const [sym, cl] of SIM) if (x.sym === sym && (cl == null ? Math.abs((x.pnl || 0) - 4.606) < .01 : Math.abs((x.closed || 0) - cl) < 60000)) { x.mode = 'sim'; x.reason = (x.reason || '') + ' · محاكاة في Compass (مش حقيقية)'; ch++; } }
+  if (!S.journal.some(y => y.sym === 'EVAAUSDT' && Math.abs((y.closed || 0) - 1795996996973) < 60000)) {
+    S.journal.push({ mode: 'real', kind: 'fut', lev: 1, margin: 50, sym: 'EVAAUSDT', side: 'LONG', entry: 6.8104, exit: 8.550811398449795, pnl: 12.777600423248238, R: 1.2785753927948664,
+      reason: 'الهدف TP1 — من Compass', opened: 1795987044327, closed: 1795996996973, src: 'compass' }); ch++; }
+  if (ch) { S.journal.sort((a, b) => (b.closed || 0) - (a.closed || 0)); store.set('journal', S.journal); }
+  window.F3055 = ch;
+} catch (e) { console.warn('3.0.55', e); } }, 6000);
+window.SONAR_WEB = '3.0.55';
+} catch (e) { console.warn("baked 3.0.55", e); }
 </script>
 <div id="ctl" class="ctl" hidden></div>
 </body>
