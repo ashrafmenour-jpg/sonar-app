@@ -16162,6 +16162,47 @@ try { setTimeout(function () { try {
 } catch (e) { console.warn('3.0.55', e); } }, 6000);
 window.SONAR_WEB = '3.0.55';
 } catch (e) { console.warn("baked 3.0.55", e); }
+
+/* ===== baked update 3.0.56 ===== */
+try { setTimeout(function () { try {
+/* Sonar 3.0.56 — Ashraf, 1 Dec («طبق»): the crowding cap goes live in the TRAINING book before 3.0.54's formal verdict, because
+   four samples in a row gave the same answer (20+ shorts in the previous hour: −0.36 to −0.66R per trade; under 20: +0.08 to
+   +0.28R in three of them). Real decisions are untouched.
+   How: a new training short (not a proven/promising engine) that is the 20th or later short opened in the previous hour is
+   taken out of the book within ~20 s (it never touches the balance) and kept as a ghost. To keep measuring fairly, every new
+   short — admitted or ghost — is ALSO followed by the same simple yardstick (stop = −1R, first target = +tp1R, 72 h = marked
+   to market, costs included), so the two groups are compared on equal terms.
+   Self-removing: after ≥ 150 in each group, if the ghosts did as well as the admitted shorts (or better), the cap switches
+   itself off and says so in v3056. The 3.0.54 shadow test keeps running unchanged. */
+  if (typeof TRN === 'undefined' || !window.G3048) return;
+  const own = T => /^(مثبت|واعد)/.test(T.src || '') || T.flex || T.qk || T.lx || T.vb || T.sw || (typeof PICK !== 'undefined' && T.src === PICK.SRC);
+  const G = { st: Object.assign({ on: 1, start: Date.now(), m: [], done: { cap: { n: 0, s: 0 }, ok: { n: 0, s: 0 } }, removed: 0 }, store.get('p3056', {})), save() { store.set('p3056', this.st); } };
+  const seen = new Set((G.st.m || []).map(x => x.id));
+  function cut() { if (!G.st.on) return; try { G3048.scan(); } catch (e) {} const now = Date.now(), keep = [];
+    for (const T of TRN.st.open || []) {
+      if (T.sg < 0 && !T.shd && T._cr && !T._cr.pre && N(T._cr.n) && !seen.has(T.id) && now - T.t < 10 * 60e3 && !own(T) && T.R0 > 0) {
+        seen.add(T.id); const cap = T._cr.n >= 20, c = (TRN.costR ? TRN.costR(T) : 0) || 0;
+        G.st.m.push({ id: T.id, sym: T.sym, src: T.src, t: T.t, e: T.entry, st: T.stop, t1: T.tp1, R0: T.R0, c, g: cap ? 'cap' : 'ok' });
+        if (cap) { G.st.removed++; continue; } }
+      keep.push(T); }
+    if (keep.length !== (TRN.st.open || []).length) { TRN.st.open = keep; try { TRN.save && TRN.save(); } catch (e) {} } }
+  function follow() { const now = Date.now(), live = [];
+    for (const x of G.st.m) { const p = S.prices && S.prices[x.sym]; let r = null;
+      if (N(p)) { if (p >= x.st) r = -1; else if (p <= x.t1) r = (x.e - x.t1) / x.R0; else if (now - x.t > 72 * 3600e3) r = (x.e - p) / x.R0; }
+      if (r == null) { live.push(x); continue; } const d = G.st.done[x.g]; d.n++; d.s += r - x.c; }
+    G.st.m = live.slice(-1500);
+    const a = G.st.done.ok, b = G.st.done.cap;
+    if (G.st.on && a.n >= 150 && b.n >= 150 && b.s / b.n >= a.s / a.n) { G.st.on = 0; G.st.offAt = now; }
+    G.save(); }
+  setInterval(() => { try { cut(); } catch (e) {} }, 20e3); setInterval(() => { try { follow(); } catch (e) {} }, 60e3);
+  window.G3056 = G;
+  try { const h0 = HC.report.bind(HC); HC.report = function () { const o = h0.apply(this, arguments);
+    try { const st = window.SONAR_SERVER ? G.st : (store.get('p3056', null) || G.st), f = d => d.n ? { n: d.n, avgR: +(d.s / d.n).toFixed(3) } : null;
+      o.v3056 = { on: !!st.on, since: new Date(st.start).toISOString().slice(0, 16), removedFromBook: st.removed, following: (st.m || []).length,
+        admitted: f(st.done.ok), ghosts: f(st.done.cap), verdict: !st.on ? 'الحد اتشال لوحده (المحجوب ماكانش أسوأ)' : (st.done.ok.n >= 150 && st.done.cap.n >= 150) ? 'الحد شغال ومفيد' : `بيقيس (مقبول ${st.done.ok.n}/150، محجوب ${st.done.cap.n}/150)` }; } catch (e) {} return o; }; } catch (e) {}
+} catch (e) { console.warn('3.0.56', e); } }, 23000);
+window.SONAR_WEB = '3.0.56';
+} catch (e) { console.warn("baked 3.0.56", e); }
 </script>
 <div id="ctl" class="ctl" hidden></div>
 </body>
