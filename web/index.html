@@ -16203,6 +16203,57 @@ try { setTimeout(function () { try {
 } catch (e) { console.warn('3.0.56', e); } }, 23000);
 window.SONAR_WEB = '3.0.56';
 } catch (e) { console.warn("baked 3.0.56", e); }
+
+/* ===== baked update 3.0.57 ===== */
+try { setTimeout(function () { try {
+/* Sonar 3.0.57 — Ashraf, 2 Dec («اعمل تحديثك»). After the 3.0.56 short cap the herd moved to longs: 44–70 training longs per
+   hour, and at 00:00 on 2 Dec one BTC dip stopped 70 longs within minutes (−49R). The 41 h in the 2 Dec file are mixed:
+   longs with 20+ others in the hour −0.24R vs +0.02R, but in RANGE longs lost either way (−0.41 / −0.45R), so the cap is NOT
+   extended to longs yet. Two pre-registered shadow tests (nothing removed, real decisions untouched), measured on the real
+   training result of each trade (TRN.settle), trades opened from now on, proven/promising engines excluded:
+   (A) Long crowding, same rule as 3.0.54 for shorts: under 20 vs 20+ other longs opened in the previous hour.
+       Verdict: ≥ 300 per group, 20+ worse by ≥ 0.15R per trade, and not better in any market state with ≥ 50 per group.
+   (B) Whole-direction exposure, both sides: how many trades in the same direction were already open in the book when the
+       trade opened. No threshold is chosen in advance: at the verdict the trades of each side are split into thirds by that
+       count. Verdict: ≥ 150 in the top and bottom third of BOTH sides, and the top third worse by ≥ 0.15R on both sides →
+       «proven» (then a single exposure cap could replace the per-side crowd caps); otherwise «not proven». */
+  if (typeof TRN === 'undefined' || !TRN.settle) return;
+  const own = T => /^(مثبت|واعد)/.test(T.src || '') || T.flex || T.qk || T.lx || T.vb || T.sw || (typeof PICK !== 'undefined' && T.src === PICK.SRC);
+  const Z = () => ({ n: 0, s: 0, q: 0 });
+  const G = { st: Object.assign({ start: Date.now(), lc: {}, ex: [] }, store.get('p3057', {})), save() { store.set('p3057', this.st); } };
+  const reg = () => { try { return (window.GATE320 && GATE320.reg) || '?'; } catch (e) { return '?'; } };
+  function tag() { const now = Date.now(), op = TRN.st.open || [], cl = TRN.st.closed || [];
+    for (const T of op) { if (T._c57 || T.shd || !N(T.t) || T.t < G.st.start || now - T.t > 10 * 60e3 || own(T) || !(T.R0 > 0)) continue;
+      const side = T.sg > 0 ? 1 : -1; let n = 0, x = 0;
+      if (side > 0) { for (const A of [op, cl]) for (const U of A) if (U !== T && U.sg > 0 && !U.shd && N(U.t) && U.t < T.t && U.t >= T.t - 3600e3) n++; }
+      for (const U of op) if (U !== T && !U.shd && (U.sg > 0 ? 1 : -1) === side && N(U.t) && U.t < T.t) x++;
+      T._c57 = { s: side, n: side > 0 ? n : null, x, g: reg() }; } }
+  setInterval(() => { try { tag(); } catch (e) {} }, 20e3);
+  const add = (g, r) => { g.n++; g.s += r; g.q += r * r; };
+  const st0 = TRN.settle.bind(TRN); let k = 0;
+  TRN.settle = function (T, px, why, now) { const r = st0(T, px, why, now);
+    try { const c = T && T._c57; if (c && N(r)) {
+        if (c.s > 0 && N(c.n)) { const b = c.n >= 20 ? 'ge20' : 'lt20'; for (const key of [b, b + '|' + c.g]) add(G.st.lc[key] || (G.st.lc[key] = Z()), r); }
+        G.st.ex.push([c.s, c.x, +r.toFixed(3), c.g]); if (G.st.ex.length > 4000) G.st.ex = G.st.ex.slice(-4000);
+        if (++k % 10 === 0) G.save(); } } catch (e) {} return r; };
+  window.G3057 = G;
+  try { const h0 = HC.report.bind(HC); HC.report = function () { const o = h0.apply(this, arguments);
+    try { const st = window.SONAR_SERVER ? G.st : (store.get('p3057', null) || G.st), m = g => g && g.n ? g.s / g.n : null;
+      const f = g => { if (!g || !g.n) return null; const mu = g.s / g.n, v = g.n > 1 ? (g.q - g.n * mu * mu) / (g.n - 1) : 0; return { n: g.n, avgR: +mu.toFixed(3), t: v > 0 ? +(mu / Math.sqrt(v / g.n)).toFixed(2) : null }; };
+      const C = st.lc || {}, lo = C.lt20, hi = C.ge20; let bad = false;
+      for (const g of ['DOWN', 'REBOUND', 'RANGE', 'UP']) { const a = C['lt20|' + g], b = C['ge20|' + g]; if (a && b && a.n >= 50 && b.n >= 50 && m(b) > m(a)) bad = true; }
+      const aV = !(lo && hi && lo.n >= 300 && hi.n >= 300) ? `لسه (أقل من 20: ${lo ? lo.n : 0}/300، 20+: ${hi ? hi.n : 0}/300)` : (m(hi) <= m(lo) - .15 && !bad) ? 'مثبت: زحمة اللونج فوق 20 في الساعة مضرة' : 'مش مثبت';
+      const rows = {}; for (const key of Object.keys(C).sort()) rows[key] = f(C[key]);
+      const ex = {}; let ready = true, worse = true;
+      for (const [s, nm] of [[1, 'long'], [-1, 'short']]) { const L = (st.ex || []).filter(e => e[0] === s).sort((a, b) => a[1] - b[1]), q = Math.floor(L.length / 3);
+        const bot = L.slice(0, q), top = L.slice(L.length - q), av = A => A.length ? A.reduce((t, e) => t + e[2], 0) / A.length : null;
+        ex[nm] = { n: L.length, bottomThird: q ? { open: `${bot[0][1]}–${bot[q - 1][1]}`, avgR: +av(bot).toFixed(3) } : null, topThird: q ? { open: `${top[0][1]}–${top[q - 1][1]}`, avgR: +av(top).toFixed(3) } : null };
+        if (q < 150) ready = false; else if (!(av(top) <= av(bot) - .15)) worse = false; }
+      const bV = !ready ? `لسه (محتاج 150 في كل ثلث للناحيتين: لونج ${ex.long.n}/450، شورت ${ex.short.n}/450)` : worse ? 'مثبت: كتر الصفقات المفتوحة في نفس الاتجاه مضر' : 'مش مثبت';
+      o.v3057 = { since: new Date(st.start).toISOString().slice(0, 16), longCrowd20: Object.assign(rows, { verdict: aV }), exposure: Object.assign(ex, { verdict: bV }) }; } catch (e) {} return o; }; } catch (e) {}
+} catch (e) { console.warn('3.0.57', e); } }, 24000);
+window.SONAR_WEB = '3.0.57';
+} catch (e) { console.warn("baked 3.0.57", e); }
 </script>
 <div id="ctl" class="ctl" hidden></div>
 </body>
