@@ -161,13 +161,15 @@ def main():
     a = ap.parse_args(); os.makedirs(a.out, exist_ok=True); os.makedirs(a.cache, exist_ok=True)
     start = tuple(map(int, a.start.split('-'))); t0 = time.time()
     U = json.load(open(a.universe))['pairs']
-    syms = [s for s, v in U.items() if s.endswith('USDT') and not SKIP.search(s) and s not in STABLE and v['last'] >= a.start]
+    syms = [s for s, v in U.items() if s.endswith('USDT') and not SKIP.search(s) and s not in STABLE and v and v.get('first') and v.get('last') and v['last'] >= a.start]
     if 'BTCUSDT' not in syms: syms.append('BTCUSDT')
     if a.limit: syms = ['BTCUSDT'] + [s for s in syms if s != 'BTCUSDT'][:a.limit]
     print(f'{len(syms)} pairs', flush=True)
     data = {}
     with cf.ThreadPoolExecutor(16) as ex:
-        fut = {ex.submit(load, s, U.get(s, {'first': a.start})['first'], U.get(s, {'last': dt.date.today().strftime('%Y-%m')})['last'], start, a.cache): s for s in syms}
+        prev_m = (dt.date.today().replace(day=1) - dt.timedelta(days=1)).strftime('%Y-%m'); latest = json.load(open(a.universe))['meta'].get('latest_month', prev_m)
+        last_of = lambda s: prev_m if ((U.get(s) or {}).get('last') or latest) >= latest else U[s]['last']   # still trading → through last month
+        fut = {ex.submit(load, s, (U.get(s) or {}).get('first') or a.start, last_of(s), start, a.cache): s for s in syms}
         for fu in cf.as_completed(fut):
             s = fut[fu]
             try: df = fu.result()
