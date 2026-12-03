@@ -1,7 +1,7 @@
 {
  "app": "sonar-backtest",
  "v": 1,
- "at": "2026-12-03T18:48:42Z",
+ "at": "2026-12-03T19:03:59Z",
  "rules_sha256": "9ac408cc736de8dc2e83863658917c1fabb0318476088135bd8121be3da225c7",
  "registered": "2026-11-18",
  "symbols": [
@@ -113,7 +113,7 @@
   "regime": "DOWN",
   "mood": "deep"
  },
- "seconds": 513,
+ "seconds": 298,
  "limits": [
   "من غير استحواذ USDT/BTC (مفيش تاريخ ليه) — باقي مزاج السوق محسوب",
   "شموع سبوت ساعة (مش فيوتشر ومش 15 دقيقة)، من غير تمويل ولا دفتر أوامر",
@@ -38749,5 +38749,183 @@
   },
   "t_other_minus_news": 0.81,
   "verdict": "مش مثبت: أيام الأخبار مش أوحش بشكل ثابت"
+ },
+ "stretch": {
+  "thresholds_pct": [
+   -18.6,
+   26.8
+  ],
+  "chase": {
+   "n": 20812,
+   "meanR": -0.076
+  },
+  "other": {
+   "n": 218839,
+   "meanR": -0.039
+  },
+  "chase_long": {
+   "n": 6845,
+   "meanR": 0.06
+  },
+  "chase_short": {
+   "n": 13967,
+   "meanR": -0.143
+  },
+  "chase_train": {
+   "n": 17619,
+   "meanR": -0.068
+  },
+  "other_train": {
+   "n": 114382,
+   "meanR": -0.008
+  },
+  "chase_holdout": {
+   "n": 3193,
+   "meanR": -0.121
+  },
+  "other_holdout": {
+   "n": 104457,
+   "meanR": -0.074
+  },
+  "t_other_minus_chase": 4.32,
+  "verdict": "مش مثبت: الدخول والبيتكوين متمدد مش أوحش بشكل ثابت"
+ },
+ "trend_core": {
+  "buy_hold": {
+   "all": {
+    "weeks": 481,
+    "total_x": 14.42,
+    "cagr_pct": 33.6,
+    "maxdd_pct": 82.9,
+    "sharpe": 0.77
+   },
+   "half1": {
+    "weeks": 227,
+    "total_x": 12.43,
+    "cagr_pct": 78.5,
+    "maxdd_pct": 82.9,
+    "sharpe": 1.12
+   },
+   "half2": {
+    "weeks": 254,
+    "total_x": 1.16,
+    "cagr_pct": 3.1,
+    "maxdd_pct": 65.6,
+    "sharpe": 0.31
+   },
+   "since2023": {
+    "weeks": 202,
+    "total_x": 3.5,
+    "cagr_pct": 38.2,
+    "maxdd_pct": 52.3,
+    "sharpe": 0.91
+   }
+  },
+  "core_long": {
+   "all": {
+    "weeks": 462,
+    "total_x": 5.14,
+    "cagr_pct": 20.3,
+    "maxdd_pct": 67.3,
+    "sharpe": 0.63
+   },
+   "half1": {
+    "weeks": 208,
+    "total_x": 3.86,
+    "cagr_pct": 40.3,
+    "maxdd_pct": 67.3,
+    "sharpe": 0.87
+   },
+   "half2": {
+    "weeks": 254,
+    "total_x": 1.33,
+    "cagr_pct": 6.1,
+    "maxdd_pct": 40.4,
+    "sharpe": 0.34
+   },
+   "since2023": {
+    "weeks": 202,
+    "total_x": 1.91,
+    "cagr_pct": 18.2,
+    "maxdd_pct": 40.4,
+    "sharpe": 0.62
+   },
+   "switches": 40,
+   "time_in_market_pct": 56.0,
+   "verdict": "مش أحسن من الشراء والاحتفاظ بأمان كفاية"
+  },
+  "core_ls": {
+   "all": {
+    "weeks": 462,
+    "total_x": 0.84,
+    "cagr_pct": -2.0,
+    "maxdd_pct": 84.3,
+    "sharpe": 0.29
+   },
+   "half1": {
+    "weeks": 208,
+    "total_x": 1.22,
+    "cagr_pct": 5.1,
+    "maxdd_pct": 84.3,
+    "sharpe": 0.45
+   },
+   "half2": {
+    "weeks": 254,
+    "total_x": 0.69,
+    "cagr_pct": -7.4,
+    "maxdd_pct": 62.9,
+    "sharpe": 0.1
+   },
+   "since2023": {
+    "weeks": 202,
+    "total_x": 0.67,
+    "cagr_pct": -9.9,
+    "maxdd_pct": 62.9,
+    "sharpe": 0.03
+   },
+   "switches": 40,
+   "time_in_market_pct": 100.0,
+   "verdict": "مش أحسن من الشراء والاحتفاظ بأمان كفاية"
+  },
+  "core_ls_2x": {
+   "all": {
+    "weeks": 462,
+    "total_x": 0.01,
+    "cagr_pct": -41.2,
+    "maxdd_pct": 99.3,
+    "sharpe": 0.24
+   },
+   "half1": {
+    "weeks": 208,
+    "total_x": 0.09,
+    "cagr_pct": -44.6,
+    "maxdd_pct": 99.1,
+    "sharpe": 0.41
+   },
+   "half2": {
+    "weeks": 254,
+    "total_x": 0.1,
+    "cagr_pct": -38.2,
+    "maxdd_pct": 95.8,
+    "sharpe": 0.04
+   },
+   "since2023": {
+    "weeks": 202,
+    "total_x": 0.13,
+    "cagr_pct": -41.3,
+    "maxdd_pct": 93.9,
+    "sharpe": -0.04
+   },
+   "switches": 40,
+   "time_in_market_pct": 100.0,
+   "verdict": "مش أحسن من الشراء والاحتفاظ بأمان كفاية"
+  },
+  "now": {
+   "week": "2026-12-06",
+   "btc": 58935.0,
+   "ma20w": 72792.0,
+   "trend": "هابط",
+   "since": "2026-12-06"
+  }
  }
 }
