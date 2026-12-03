@@ -1,4 +1,4 @@
-# Sonar BTC model — 2026-12-03T13:56:31Z
+# Sonar BTC model — 2026-12-03T18:37:47Z
 BTC 58934.8 · regime DOWN · last closed day 2026-12-02
 
 | horizon | target | best | AUC 2023+ | best baseline AUC | acc 2023+ | best baseline acc | beats baselines |
