@@ -1,13 +1,13 @@
-# Sonar BTC model — 2026-11-29T20:49:12Z
-BTC 59373.3 · regime DOWN · last closed day 2026-11-28
+# Sonar BTC model — 2026-12-03T11:22:21Z
+BTC 58934.8 · regime DOWN · last closed day 2026-12-02
 
 | horizon | target | best | AUC 2023+ | best baseline AUC | acc 2023+ | best baseline acc | beats baselines |
 |---|---|---|---|---|---|---|---|
-| d1 | up | gbm | 0.53 | 0.496 | 0.519 | 0.503 | ✅ |
-| d1 | big | gbm | 0.652 | 0.615 | 0.872 | 0.874 | ❌ |
-| d3 | up | logit | 0.53 | 0.491 | 0.519 | 0.528 | ❌ |
-| d3 | big | logit | 0.595 | 0.632 | 0.867 | 0.867 | ❌ |
-| d7 | up | logit | 0.541 | 0.493 | 0.513 | 0.524 | ❌ |
-| d7 | big | blend | 0.665 | 0.705 | 0.852 | 0.85 | ❌ |
+| d1 | up | gbm | 0.529 | 0.494 | 0.52 | 0.504 | ✅ |
+| d1 | big | gbm | 0.646 | 0.613 | 0.874 | 0.875 | ❌ |
+| d3 | up | blend | 0.525 | 0.483 | 0.53 | 0.535 | ❌ |
+| d3 | big | logit | 0.598 | 0.634 | 0.866 | 0.866 | ❌ |
+| d7 | up | logit | 0.532 | 0.483 | 0.512 | 0.533 | ❌ |
+| d7 | big | blend | 0.663 | 0.714 | 0.854 | 0.852 | ❌ |
 
-Today (probability, experimental): up_d1 0.485, big_d1 0.076, up_d3 0.53, big_d3 0.088, up_d7 0.471, big_d7 0.071
+Today (probability, experimental): up_d1 0.502, big_d1 0.227, up_d3 0.494, big_d3 0.1, up_d7 0.411, big_d7 0.093
