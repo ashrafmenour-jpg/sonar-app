@@ -32,10 +32,15 @@ jobs:
       - name: Publish to research-data
         run: |
           git config user.name "sonar-research"; git config user.email "sonar-research@users.noreply.github.com"
-          git checkout -q -B research-data origin/research-data
-          mkdir -p research/history
-          cp /tmp/out/pumps-latest.json /tmp/out/pumps-latest.md research/
-          cp /tmp/out/pumps-latest.json research/history/pumps-$(date -u +%Y-%m-%d).json
-          git add research/pumps-latest.json research/pumps-latest.md research/history
-          git commit -qm "explosion study $(date -u +%Y-%m-%d)" && git push -q origin research-data
           cat /tmp/out/pumps-latest.md >> $GITHUB_STEP_SUMMARY
+          for i in 1 2 3 4 5; do   # other research jobs push to the same branch: re-read it and retry
+            git fetch -q origin research-data && git checkout -q -B research-data origin/research-data
+            mkdir -p research/history
+            cp /tmp/out/pumps-latest.json /tmp/out/pumps-latest.md research/
+            cp /tmp/out/pumps-latest.json research/history/pumps-$(date -u +%Y-%m-%d).json
+            git add research/pumps-latest.json research/pumps-latest.md research/history
+            git commit -qm "explosion study $(date -u +%Y-%m-%d)" || true
+            git push -q origin research-data && exit 0
+            sleep $((10 * i))
+          done
+          exit 1
