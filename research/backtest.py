@@ -445,7 +445,6 @@ def main():
               'limits': ['من غير استحواذ USDT/BTC (مفيش تاريخ ليه) — باقي مزاج السوق محسوب', 'شموع سبوت ساعة (مش فيوتشر ومش 15 دقيقة)، من غير تمويل ولا دفتر أوامر',
                          'وقف وهدف في نفس الشمعة = وقف', 'القواعد متسجلة قبل النتايج — أي تعديل = قاعدة جديدة باسم جديد', 'كذا قاعدة اتجربت مع بعض: «مثبت» محتاج t ≥ 2 والفترة الجديدة والنصين'],
               'rules': out_rules}
-    json.dump(report, open(os.path.join(a.out, 'backtest-latest.json'), 'w', encoding='utf-8'), ensure_ascii=False, indent=1, default=str)
     lines = [f"# اختبار Sonar على التاريخ — {report['from']} → {report['to']}", '', f"{len(data)} عملة · مصاريف {cost}% ذهاب وعودة · القواعد اتسجلت {cfg['registered']} (sha256 {report['rules_sha256'][:12]})", '',
              '| القاعدة | صفقات | كسب % | متوسط R | t | 2018–2022 | 2023+ | النص 1 / 2 | هابط | ارتداد | عرضي | صاعد | الحكم |', '|' + '---|' * 13]
     for r in out_rules:
@@ -471,6 +470,7 @@ def main():
     report['macro'] = mac
     lines += ['', f"**أيام الأخبار الأمريكية (12 س قبل → 24 س بعد):** الفيدرالي {mac['fomc']['n']} صفقة {mac['fomc']['meanR']:+.3f}R · التضخم {mac['cpi']['n']} صفقة {mac['cpi']['meanR']:+.3f}R · باقي الأيام {mac['other']['n']} صفقة {mac['other']['meanR']:+.3f}R · t {mac['t_other_minus_news']} → {mac['verdict']}"]
     lines += ['', '**حدود:** ' + ' · '.join(report['limits'])]
+    json.dump(report, open(os.path.join(a.out, 'backtest-latest.json'), 'w', encoding='utf-8'), ensure_ascii=False, indent=1, default=str)
     open(os.path.join(a.out, 'backtest-latest.md'), 'w', encoding='utf-8').write('\n'.join(lines) + '\n')
     print('\n'.join(lines))
 
