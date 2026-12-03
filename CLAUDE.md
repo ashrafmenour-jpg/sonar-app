@@ -30,8 +30,8 @@ Owner: Ashraf (Arabic, Egyptian dialect in replies; code comments in English). H
 
 ## Working discipline (agreed 3 Dec 2026 — «احنا بنجرب بدون عقل»)
 - Old Sonar (`web/index.html`) is frozen: bug fixes only, and the shadow tests already running (v3054/v3056/v3057/v3058) run to their verdicts. No new filters or shadow tests from one day's file.
-- Daily learning/diagnosis files are for watching, not for new changes. Decisions happen in a weekly review on a full week of data.
+- Daily learning/diagnosis files are for watching, not for new changes: a quick look morning and evening. Decisions happen in the weekly review every **Friday** on a full week of data, and before any decision an independent reviewer (a fresh sub-agent that did not see the work) tries to disprove the conclusions («الفريق الأحمر»).
 - A new idea is taken only if it answers: which layer (market / opportunities / selection / execution / risk), why it should earn (who loses on the other side), and what 8-year evidence supports it (`research/rules.json` first).
 - The reference is «دستور Sonar» in the plan doc (Sonar — نقد شامل وخطة البناء الجديد); new work goes into Sonar Next, not old Sonar.
 - When reading files: export from the 🌐 server screen; a Mac that slept exports stale training state.
-
+- Adopted 3 Dec from the external «master prompt» review: a 90-day paper period with pre-written acceptance criteria before any bigger real stake; Monte Carlo / risk-of-ruin on the real account's trades in every Friday review; US news days (FOMC, CPI — `research/macro_dates.json`) tested in the weekly backtest (`report.macro`); daily 1 % / weekly 3 % loss limits with a full stop belong to the Sonar Next risk governor. Rejected: the $1k→$1M target (≈ 3.2× a month), LLM agents taking trade decisions (they have seen the future in training, so they cannot be backtested honestly).

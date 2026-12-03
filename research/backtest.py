@@ -348,6 +348,21 @@ def simulate(f, t, sg, rule, cost_r_pct):
     if e2 is not None: gross += sg * (exit_p - e2) / risk; cost += cost_r_pct / 100 * e2 / risk   # the added unit, in the first unit's R
     return {'t': t, 'exit_t': f.index[j], 'entry': entry, 'R': gross - cost, 'gross': gross, 'why': why, 'stop_pct': risk / entry * 100}
 
+MACRO = None
+MACRO_ROWS = []   # (window, R, in holdout) for every trade of every rule
+def macro_of(t):
+    """'fomc' / 'cpi' if the entry falls 12 h before to 24 h after a US release (FOMC ~18:00 UTC, CPI ~13:00 UTC), else 'other'
+    (pre-registered 3 Dec 2026 with research/macro_dates.json)"""
+    global MACRO
+    if MACRO is None:
+        try: m = json.load(open(os.path.join(HERE, 'macro_dates.json')))
+        except Exception: m = {'fomc': [], 'cpi': []}
+        MACRO = [(pd.Timestamp(d, tz='UTC') + pd.Timedelta(hours=h), k) for k, h in [('fomc', 18), ('cpi', 13)] for d in m.get(k, [])]
+    for ev, k in MACRO:
+        if ev - pd.Timedelta(hours=12) <= t <= ev + pd.Timedelta(hours=24): return k
+    return 'other'
+
+
 def stats(R, days=None):
     R = np.asarray(R, float)
     if not len(R): return {'n': 0}
@@ -402,8 +417,8 @@ def main():
             if pause is not None and any(t - pause <= x <= t for x in stops[-50:]): continue   # a full stop in the last N hours (only stops already closed at t)
             r = simulate(F[s], t, sg, rule, cost)
             if not r: continue
-            r.update(sym=s, side=sg, regime=str(ctx.regime.get(t, 'RANGE')), mood=str(ctx.mood.get(t, '')))
-            trades.append(r); open_until.append(r['exit_t']); per_coin[s] = r['exit_t']
+            r.update(sym=s, side=sg, regime=str(ctx.regime.get(t, 'RANGE')), mood=str(ctx.mood.get(t, '')), macro=macro_of(t))
+            trades.append(r); open_until.append(r['exit_t']); per_coin[s] = r['exit_t']; MACRO_ROWS.append((r['macro'], r['R'], t >= split))
             if r['why'] == 'stop': stops.append(r['exit_t']); stops.sort()
         T = pd.DataFrame(trades)
         if not len(T): out_rules.append({'id': rule['id'], 'name': rule['name'], 'stats': {'all': {'n': 0}}, 'verdict': ['few', 'ولا صفقة']}); continue
@@ -415,6 +430,7 @@ def main():
         S['by_regime'] = {g: stats(T.R[T.regime == g], day[(T.regime == g).values]) for g in ['DOWN', 'REBOUND', 'RANGE', 'UP']}
         S['by_year'] = {str(yy): stats(T.R[T.t.dt.year == yy]) for yy in sorted(T.t.dt.year.unique())}
         S['by_side'] = {('long' if k > 0 else 'short'): stats(T.R[T.side == k]) for k in sorted(T.side.unique())}
+        S['by_macro'] = {k: stats(T.R[T.macro == k]) for k in ['fomc', 'cpi', 'other']}
         S['exits'] = T.why.value_counts().to_dict(); S['median_stop_pct'] = round(float(T.stop_pct.median()), 2)
         S['last'] = [{'t': str(x.t)[:16], 'sym': x.sym, 'side': int(x.side), 'R': round(float(x.R), 2), 'why': x.why} for x in T.tail(12).itertuples()]
         v = verdict(S)
@@ -437,6 +453,23 @@ def main():
         if not S['all'].get('n'): lines.append(f"| {r['id']} | 0 |" + ' — |' * 10 + f" {r['verdict'][1]} |"); continue
         B = S['by_regime']
         lines.append(f"| {r['id']} | {S['all']['n']} | {S['all']['win']} | {S['all']['mean']:+.3f} | {S['all'].get('t', '—')} | {g(S['train'])} | {g(S['holdout'])} | {g(S['half1'])} / {g(S['half2'])} | {g(B['DOWN'])} | {g(B['REBOUND'])} | {g(B['RANGE'])} | {g(B['UP'])} | {r['verdict'][1]} |")
+    # «trade around big US news?» (pre-registered 3 Dec 2026): pooled over all rules, trades entered 12 h before → 24 h after an
+    # FOMC decision or a CPI release vs all other trades. «pause on news days» is proven only if news-window trades average
+    # ≥ 0.10R worse with t ≥ 2 (Welch, trade level), and worse both in the train years and in the holdout.
+    def welch(a, b):
+        a, b = np.asarray(a, float), np.asarray(b, float)
+        if len(a) < 3 or len(b) < 3: return None
+        se = math.sqrt(a.var(ddof=1) / len(a) + b.var(ddof=1) / len(b)); return round(float((b.mean() - a.mean()) / se), 2) if se > 0 else None
+    M = pd.DataFrame(MACRO_ROWS, columns=['k', 'R', 'ho']); news = M.k != 'other'
+    mk = lambda m: {'n': int(m.sum()), 'meanR': round(float(M.R[m].mean()), 3) if m.sum() else None}
+    mac = {'fomc': mk(M.k == 'fomc'), 'cpi': mk(M.k == 'cpi'), 'news': mk(news), 'other': mk(~news),
+           'news_train': mk(news & ~M.ho), 'other_train': mk(~news & ~M.ho), 'news_holdout': mk(news & M.ho), 'other_holdout': mk(~news & M.ho),
+           't_other_minus_news': welch(M.R[news], M.R[~news])}
+    ok = (mac['news']['meanR'] is not None and mac['other']['meanR'] - mac['news']['meanR'] >= .10 and (mac['t_other_minus_news'] or 0) >= 2
+          and mac['news_train']['meanR'] < mac['other_train']['meanR'] and mac['news_holdout']['meanR'] < mac['other_holdout']['meanR'])
+    mac['verdict'] = 'مثبت: الصفقات حوالين أخبار الفيدرالي والتضخم أوحش — نوقف التداول الأيام دي' if ok else 'مش مثبت: أيام الأخبار مش أوحش بشكل ثابت'
+    report['macro'] = mac
+    lines += ['', f"**أيام الأخبار الأمريكية (12 س قبل → 24 س بعد):** الفيدرالي {mac['fomc']['n']} صفقة {mac['fomc']['meanR']:+.3f}R · التضخم {mac['cpi']['n']} صفقة {mac['cpi']['meanR']:+.3f}R · باقي الأيام {mac['other']['n']} صفقة {mac['other']['meanR']:+.3f}R · t {mac['t_other_minus_news']} → {mac['verdict']}"]
     lines += ['', '**حدود:** ' + ' · '.join(report['limits'])]
     open(os.path.join(a.out, 'backtest-latest.md'), 'w', encoding='utf-8').write('\n'.join(lines) + '\n')
     print('\n'.join(lines))
