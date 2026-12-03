@@ -16286,6 +16286,72 @@ try { setTimeout(function () { try {
 } catch (e) { console.warn('3.0.58', e); } }, 25000);
 window.SONAR_WEB = '3.0.58';
 } catch (e) { console.warn("baked 3.0.58", e); }
+
+/* ===== baked update 3.0.59 ===== */
+try { setTimeout(function () { try {
+/* Sonar 3.0.59 — Ashraf, 3 Dec («ابدا في كل اللي قلناه»): «رأي Sonar اليومي». Real decisions stay as they are (no trades when
+   nothing is proven), but every day Sonar now says what it WOULD take and why, and keeps score — so there is a daily sense of
+   the market and a record to judge it by. Paper only: nothing is opened in any book.
+   Once a day (from 10:00 Cairo) up to 5 picks from the training trades opened in the last 12 h, one per coin. A trade is
+   eligible only if its engine has a record IN THE SAME BTC STATE AND DIRECTION: ≥ 30 closed trades, positive average, positive
+   in both halves of its history. Ranked by that record's t-stat (not by how many indicators agree — 3 Dec showed that adds
+   nothing), +0.5 for a long on a coin in its own 4h trend (training longs in a falling market: 0.00R on such coins vs −0.54R on
+   ranging ones, 16 Nov–3 Dec). Fewer than 5 qualify → fewer picks; none → «nothing worth taking today» is the opinion.
+   Each pick is scored like the 3.0.56 yardstick: stop = −1R, first target = +tp1, or marked to market after 72 h, costs in.
+   Runs on the server (or a standalone app); a mirror only shows the server's record. Report v3059. */
+  if (typeof TRN === 'undefined' || !TRN.ev) return;
+  const G = { st: Object.assign({ days: {}, done: [] }, store.get('p3059', {})), save() { if (!window.SONAR_MIRROR) store.set('p3059', this.st); } };
+  const cairo = (t = Date.now()) => { const p = new Intl.DateTimeFormat('en-CA', { timeZone: 'Africa/Cairo', year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', hourCycle: 'h23' }).formatToParts(new Date(t)), g = k => (p.find(x => x.type === k) || {}).value;
+    return { day: `${g('year')}-${g('month')}-${g('day')}`, h: +g('hour') }; };
+  const CSN = { T: 'العملة في ترند خاص بيها', G: 'العملة في رينج', M: 'العملة في النص' }, RGN = { down: 'هابط', side: 'عرضي', up: 'صاعد' };
+  function pick() { const now = Date.now(), c = cairo(now); if (c.h < 10 || G.st.days[c.day]) return;
+    if (!(TRN.st.open || []).length || !TRN.st.C) return;
+    const cand = [];
+    for (const T of TRN.st.open) { if (T.shd || !(T.R0 > 0) || !N(T.entry) || !N(T.t) || now - T.t > 12 * 3600e3) continue;
+      const dir = T.sg > 0 ? 'L' : 'S', e = TRN.ev(TRN.st.C['E|' + T.src + '|R:' + T.reg + '|D:' + dir]);
+      if (!e || e.n < 30 || !(e.m > 0) || !(e.ha > 0) || !(e.hb > 0)) continue;
+      const sc = e.t + (T.sg > 0 && T.k22 === 'T' ? .5 : 0);
+      cand.push({ sc, T, e }); }
+    cand.sort((a, b) => b.sc - a.sc); const seen = new Set(), P = [];
+    for (const x of cand) { if (seen.has(x.T.sym)) continue; seen.add(x.T.sym); const T = x.T;
+      P.push({ id: T.id, sym: T.sym, sg: T.sg, src: T.src, reg: T.reg, k22: T.k22 || '', t: now, e: T.entry, st: T.stop, t1: T.tp1, R0: T.R0,
+        c: (TRN.costR ? TRN.costR(T) : 0) || 0, sc: +x.sc.toFixed(2), rec: { n: x.e.n, m: +x.e.m.toFixed(3), t: +x.e.t.toFixed(2) }, why: String(T.why || '').slice(0, 120) });
+      if (P.length >= 5) break; }
+    G.st.days[c.day] = { at: now, n: cand.length, picks: P };
+    const ks = Object.keys(G.st.days).sort(); while (ks.length > 45) delete G.st.days[ks.shift()];
+    G.save(); }
+  function follow() { const now = Date.now(); let ch = 0;
+    for (const d of Object.values(G.st.days)) for (const x of d.picks) { if (x.R != null) continue; const p = S.prices && S.prices[x.sym]; if (!N(p)) continue; let r = null;
+      if (x.sg > 0) { if (p <= x.st) r = -1; else if (p >= x.t1) r = (x.t1 - x.e) / x.R0; }
+      else { if (p >= x.st) r = -1; else if (p <= x.t1) r = (x.e - x.t1) / x.R0; }
+      if (r == null && now - x.t > 72 * 3600e3) r = x.sg * (p - x.e) / x.R0;
+      x.now = +(x.sg * (p - x.e) / x.R0 - x.c).toFixed(2);
+      if (r != null) { x.R = +(r - x.c).toFixed(3); x.x = now; ch++; } }
+    if (ch) G.save(); }
+  if (!window.SONAR_MIRROR) { setInterval(() => { try { pick(); } catch (e) {} }, 60e3); setInterval(() => { try { follow(); } catch (e) {} }, 60e3); }
+  const rec = () => { const st = window.SONAR_MIRROR ? (store.get('p3059', null) || G.st) : G.st, all = [];
+    for (const d of Object.values(st.days || {})) for (const x of d.picks) if (x.R != null) all.push(x.R);
+    const n = all.length, m = n ? all.reduce((a, b) => a + b, 0) / n : null; return { st, n, m, win: n ? all.filter(r => r > 0).length / n : null }; };
+  window.G3059 = { G, pick, follow, rec };
+  const p0 = protHTML;
+  protHTML = function () { let h = p0.apply(this, arguments);
+    try { const { st, n, m, win } = rec(), today = cairo().day, ks = Object.keys(st.days || {}).sort(), d = st.days[today] || (ks.length ? st.days[ks[ks.length - 1]] : null);
+      const rr = v => (v >= 0 ? '+' : '') + v.toFixed(2) + 'R';
+      let b = `<h5 style="margin:12px 0 6px">رأي Sonar اليومي <small style="opacity:.7">(على الورق بس)</small></h5>`;
+      if (!d) b += `<p class="rk-w">أول رأي هيطلع الساعة 10 الصبح.</p>`;
+      else if (!d.picks.length) b += `<p class="rk-w">${d === st.days[today] ? 'النهارده' : 'آخر يوم'}: مفيش فرصة عندها سجل كفاية في حالة السوق دي — رأي Sonar إن مفيش حاجة تستاهل الدخول.</p>`;
+      else b += `<div class="rk-w">${d === st.days[today] ? 'النهارده' : 'آخر يوم'} (${d.picks.length} من ${d.n} فرصة عدّت الشرط):<ol style="margin:4px 0;padding-inline-start:20px">` + d.picks.map(x =>
+        `<li><b>${esc(base(x.sym))}</b> ${x.sg > 0 ? 'لونج' : 'شورت'} · ${esc(x.src)} · سجله في السوق ال${RGN[x.reg] || esc(x.reg || '')}: ${x.rec.n} صفقة، متوسط ${rr(x.rec.m)}${x.k22 ? ' · ' + (CSN[x.k22] || '') : ''}` +
+        ` — ${x.R != null ? `<b>النتيجة ${rr(x.R)}</b>` : x.now != null ? `دلوقتي ${rr(x.now)}` : 'لسه'}</li>`).join('') + `</ol></div>`;
+      b += `<p class="rk-w" style="opacity:.8">${n ? `السجل: ${n} رأي اتقفل · متوسط ${rr(m)} · صح ${(win * 100).toFixed(0)}%` : 'السجل: لسه مفيش رأي اتقفل'}</p>`;
+      h = b + h; } catch (e) {} return h; };
+  try { const h0 = HC.report.bind(HC); HC.report = function () { const o = h0.apply(this, arguments);
+    try { const { st, n, m, win } = rec(), ks = Object.keys(st.days || {}).sort(), last = ks.length ? st.days[ks[ks.length - 1]] : null;
+      o.v3059 = { days: ks.length, closed: n, avgR: m == null ? null : +m.toFixed(3), win: win == null ? null : +(win * 100).toFixed(0), lastDay: ks[ks.length - 1] || null,
+        last: last ? { eligible: last.n, picks: last.picks.map(x => ({ sym: x.sym, sg: x.sg, src: x.src, rec: x.rec, R: x.R, now: x.now })) } : null }; } catch (e) {} return o; }; } catch (e) {}
+} catch (e) { console.warn('3.0.59', e); } }, 26000);
+window.SONAR_WEB = '3.0.59';
+} catch (e) { console.warn("baked 3.0.59", e); }
 </script>
 <div id="ctl" class="ctl" hidden></div>
 </body>
