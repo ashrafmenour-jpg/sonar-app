@@ -20,6 +20,7 @@ import argparse, concurrent.futures as cf, datetime as dt, hashlib, io, json, ma
 import numpy as np, pandas as pd
 
 HERE = os.path.dirname(os.path.abspath(__file__))
+BTC_C = None   # BTC 1h closes, set in main (used by the 'rs' signal)
 UNIVERSE = ['BTCUSDT', 'ETHUSDT', 'BNBUSDT', 'XRPUSDT', 'ADAUSDT', 'LTCUSDT', 'LINKUSDT', 'TRXUSDT', 'ETCUSDT', 'XLMUSDT',
             'BCHUSDT', 'DOGEUSDT', 'ATOMUSDT', 'DOTUSDT', 'SOLUSDT', 'AVAXUSDT', 'NEARUSDT', 'UNIUSDT', 'FILUSDT', 'AAVEUSDT']
 BASE = 'https://data.binance.vision/data/spot'
@@ -243,6 +244,13 @@ def candidates(sym, f, ctx, rule):
         f['_dl'] = closed_on_hours(d.l.rolling(5).min(), f.index, '1D'); f['_dh'] = closed_on_hours(d.h.rolling(5).max(), f.index, '1D')
         x = pd.Series(np.where(e, 1, 0), index=d.index)
         a = np.where(pd.Series(closed_on_hours(x, f.index, '1D'), index=f.index).fillna(0) > 0, 1, 0)
+    elif sig == 'rs':   # relative strength (Ashraf, 3 Dec): while BTC is weak, a coin in its own 4h up-trend that is stronger than BTC over
+        # 24 h and 7 days → long. 'rs': False = control (the same 4h up-trend in the same BTC states, strength vs BTC ignored)
+        b = BTC_C.reindex(f.index)
+        ok = (f.d4h == 1)
+        if rule.get('rs', True):
+            ok &= (f.c / f.c.shift(24) - b / b.shift(24) > 0) & (f.c / f.c.shift(168) - b / b.shift(168) > 0)
+        a = np.where(ok.fillna(False), 1, 0)
     elif sig == 'revert':   # a big move over the last k hours, measured in 4h-ATRs, is faded (Target 4.2's minute bias pointed the wrong way at 1–4 h)
         k = int(rule.get('k_h', 4)); mv = (f.c - f.c.shift(k)) / f.atr4h
         thr = rule.get('thr_atr', 2.0); a = np.where(mv <= -thr, 1, np.where(mv >= thr, -1, 0))
@@ -379,6 +387,7 @@ def main():
     breadth = (r24 > 0).sum(axis=1) / r24.notna().sum(axis=1).replace(0, np.nan)
     breadth[r24.notna().sum(axis=1) < 8] = np.nan
     ctx = btc_context(data['BTCUSDT'], breadth)
+    global BTC_C; BTC_C = data['BTCUSDT'].c
     cost = 2 * (cfg['costs']['fee_pct_per_side'] + cfg['costs']['slippage_pct_per_side'])
     split = pd.Timestamp(cfg['split']['holdout_from'], tz='UTC'); out_rules = []
     for rule in cfg['rules']:

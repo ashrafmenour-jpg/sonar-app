@@ -2506,6 +2506,103 @@
    "sq": "yes",
    "vr_min": 1.5,
    "name": "بولينجر: انضغاط ثم أول إغلاق تحت الباند السفلي بحجم ≥1.5× → شورت"
+  },
+  {
+   "signal": "rs",
+   "side": 1,
+   "regime": [
+    "DOWN",
+    "RANGE"
+   ],
+   "stop_atr4h": 2.0,
+   "partial": {
+    "at_r": 1.0,
+    "frac": 0.5
+   },
+   "trail": {
+    "mode": "struct",
+    "after_r": 1.0
+   },
+   "max_hours": 240,
+   "mood": null,
+   "loc": null,
+   "registered": "2026-12-03",
+   "id": "rs_long_alts",
+   "universe": "alts",
+   "name": "قوة نسبية: والبيتكوين ضعيف (هابط/عرضي)، عملة صغيرة في ترند صاعد خاص بيها على 4س وأقوى من البيتكوين في 24س و7 أيام → لونج"
+  },
+  {
+   "signal": "rs",
+   "side": 1,
+   "regime": [
+    "DOWN",
+    "RANGE"
+   ],
+   "stop_atr4h": 2.0,
+   "partial": {
+    "at_r": 1.0,
+    "frac": 0.5
+   },
+   "trail": {
+    "mode": "struct",
+    "after_r": 1.0
+   },
+   "max_hours": 240,
+   "mood": null,
+   "loc": null,
+   "registered": "2026-12-03",
+   "id": "rs_ctrl_alts",
+   "universe": "alts",
+   "rs": false,
+   "name": "قوة نسبية (مقارنة): نفس الترند الصاعد على 4س في نفس حالات البيتكوين، من غير شرط إنها أقوى من البيتكوين"
+  },
+  {
+   "signal": "rs",
+   "side": 1,
+   "regime": [
+    "DOWN",
+    "RANGE"
+   ],
+   "stop_atr4h": 2.0,
+   "partial": {
+    "at_r": 1.0,
+    "frac": 0.5
+   },
+   "trail": {
+    "mode": "struct",
+    "after_r": 1.0
+   },
+   "max_hours": 240,
+   "mood": null,
+   "loc": null,
+   "registered": "2026-12-03",
+   "id": "rs_long_main",
+   "name": "قوة نسبية على العملات الكبيرة (الـ20): نفس القاعدة — هل XRP/ETH وأمثالهم بيصمدوا؟"
+  },
+  {
+   "signal": "rs",
+   "side": 1,
+   "regime": [
+    "DOWN",
+    "RANGE"
+   ],
+   "stop_atr4h": 2.0,
+   "partial": {
+    "at_r": 1.0,
+    "frac": 0.5
+   },
+   "trail": {
+    "mode": "struct",
+    "after_r": 1.0
+   },
+   "max_hours": 240,
+   "mood": null,
+   "loc": null,
+   "registered": "2026-12-03",
+   "id": "rs_long_alts_lock",
+   "universe": "alts",
+   "be_at_r": 0.5,
+   "name": "قوة نسبية + تأمين بدري: نفس rs_long_alts بس الوقف يروح لنقطة الدخول عند +0.5R — هل تأمين المكسب بدري بيفرق؟"
   }
  ]
 }

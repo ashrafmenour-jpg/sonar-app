@@ -27,3 +27,11 @@ Owner: Ashraf (Arabic, Egyptian dialect in replies; code comments in English). H
 3. «مثبت» = positive after costs over 2018→now, t ≥ 2 on daily sums, positive in the unseen period (2023+) and in both halves.
 4. Judge every idea by market state (DOWN / REBOUND / RANGE / UP) — keep engines that fail in one state, re-test when the market turns.
 5. Goals: 30–40 real decisions while winning; the second half as good as the first; survive a regime change.
+
+## Working discipline (agreed 3 Dec 2026 — «احنا بنجرب بدون عقل»)
+- Old Sonar (`web/index.html`) is frozen: bug fixes only, and the shadow tests already running (v3054/v3056/v3057/v3058) run to their verdicts. No new filters or shadow tests from one day's file.
+- Daily learning/diagnosis files are for watching, not for new changes. Decisions happen in a weekly review on a full week of data.
+- A new idea is taken only if it answers: which layer (market / opportunities / selection / execution / risk), why it should earn (who loses on the other side), and what 8-year evidence supports it (`research/rules.json` first).
+- The reference is «دستور Sonar» in the plan doc (Sonar — نقد شامل وخطة البناء الجديد); new work goes into Sonar Next, not old Sonar.
+- When reading files: export from the 🌐 server screen; a Mac that slept exports stale training state.
+
