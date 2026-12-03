@@ -1,0 +1,52 @@
+name: Sonar explosion study 2 (futures direction)
+# Runs research/pumps2.py (can futures positioning tell the direction of the coins most likely to move?) and publishes
+# research/pumps2-latest.json + .md to the `research-data` branch.
+on:
+  workflow_dispatch:
+  schedule: [{ cron: '17 6 * * 0' }]     # every Sunday 08:17 Cairo
+  push:
+    branches: [dev]
+    paths: ['research/pumps2.py', '.github/workflows/pumps2.yml']
+permissions:
+  contents: write
+concurrency: { group: pumps2, cancel-in-progress: false }
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 150
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.12' }
+      - run: pip install pandas==2.2.3 numpy==2.1.3 scikit-learn==1.5.2
+      - name: 4h candle cache
+        uses: actions/cache@v4
+        with:
+          path: research/cache4h
+          key: candles4h-${{ github.run_id }}
+          restore-keys: candles4h-
+      - name: Futures file cache
+        uses: actions/cache@v4
+        with:
+          path: research/cachef
+          key: futures-${{ github.run_id }}
+          restore-keys: futures-
+      - name: Universe (all USDT spot pairs ever listed)
+        run: git fetch -q origin research-data && git show origin/research-data:research/universe.json > /tmp/universe.json
+      - name: Run the study
+        run: python research/pumps2.py --universe /tmp/universe.json --out /tmp/out
+      - name: Publish to research-data
+        run: |
+          git config user.name "sonar-research"; git config user.email "sonar-research@users.noreply.github.com"
+          cat /tmp/out/pumps2-latest.md >> $GITHUB_STEP_SUMMARY
+          for i in 1 2 3 4 5; do   # other research jobs push to the same branch: re-read it and retry
+            git fetch -q origin research-data && git checkout -q -B research-data origin/research-data
+            mkdir -p research/history
+            cp /tmp/out/pumps2-latest.json /tmp/out/pumps2-latest.md research/
+            cp /tmp/out/pumps2-latest.json research/history/pumps2-$(date -u +%Y-%m-%d).json
+            git add research/pumps2-latest.json research/pumps2-latest.md research/history
+            git commit -qm "explosion study 2 $(date -u +%Y-%m-%d)" || true
+            git push -q origin research-data && exit 0
+            sleep $((10 * i))
+          done
+          exit 1
