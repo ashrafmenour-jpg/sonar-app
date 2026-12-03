@@ -16352,6 +16352,60 @@ try { setTimeout(function () { try {
 } catch (e) { console.warn('3.0.59', e); } }, 26000);
 window.SONAR_WEB = '3.0.59';
 } catch (e) { console.warn("baked 3.0.59", e); }
+
+/* ===== baked update 3.0.60 ===== */
+try { setTimeout(function () { try {
+/* Sonar 3.0.60 — Ashraf, 4 Dec («ليه مفيش زرار تنفيذ؟ حتى تجربة لنفسي»). The coin sheet (FIL «✅ ادخل بيع») showed only the
+   exchange links: its «التحليل الكامل والتنفيذ» button needs the coin's radar row, and the fast view (the Mac/phone apps) has no
+   radar rows — and saves nothing, because the server keeps the record. Now every sheet with a decision has «🧪 جرّبها على الورق»:
+   a PAPER trade only (mode 'sim'), on the decision's side, stop and targets, entered at the live price, followed in «صفقاتي» like
+   any other paper trade. In the fast view the order is sent to the server (POST /paper), which opens it in the real Sonar
+   there; elsewhere it opens here. No real order, no keys, no real money — ever. */
+  if (typeof V21 === 'undefined' || !V21.sheet || typeof JUDGE === 'undefined') return;
+  const PAPER = window.PAPER = {
+    open(o) { try {
+        const sym = String(o.sym || '').toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 24), d = JUDGE.of(sym);
+        if (!sym || !d || d.k === 'no' || !d.sg) return { ok: false, why: 'مفيش قرار على العملة دي دلوقتي' };
+        const amt = +o.amt, lev = Math.round(+o.lev || 1);
+        if (!(amt >= 1 && amt <= 1e6) || !(lev >= 1 && lev <= 50)) return { ok: false, why: 'المبلغ أو الرافعة مش مظبوطين' };
+        if (S.trades.find(t => t.sym === sym && (t.kind || 'fut') === 'fut')) return { ok: false, why: `عندك صفقة مفتوحة على ${base(sym)} بالفعل` };
+        const p = S.prices[sym]; if (!N(p) || !(p > 0)) return { ok: false, why: 'مفيش سعر حي للعملة دي' };
+        const sg = d.sg, side = sg > 0 ? 'LONG' : 'SHORT', tps = [d.tp1, d.tp2].filter(N);
+        if (!N(d.stop) || sg * (p - d.stop) <= 0) return { ok: false, why: `السعر الحالي ${fp(p)} عدّى الوقف ${N(d.stop) ? fp(d.stop) : ''} — الفرصة دي خلصت` };
+        const ck = PLANCHK.check(sg, p, d.stop, tps[0], tps[1]); if (!ck.ok) return { ok: false, why: ck.why };
+        const t = { id: Date.now(), sym, side, entry: p, planned: N(d.e) ? d.e : null, ext: p, stop: d.stop, stop0: d.stop, tps, qty: amt * lev / p, qtyOpen: amt * lev / p, lev, margin: amt,
+          realized: 0, tp1: false, maxR: 0, opened: Date.now(), exitMode: S.set.exitMode || 'classic', conf: null, grade: d.grade || '', tags: ['🧪 تجربتي', d.cat || 'قرار العقل'].filter(Boolean),
+          mode: 'sim', closeAt: 3, mine: 1 };
+        S.trades.unshift(t); saveTrades(); try { togglePin(sym, true); } catch (e) {} try { rerenderAll(); } catch (e) {} try { monitorTrades(t.id); } catch (e) {}
+        try { store.flushAll && store.flushAll(); } catch (e) {}
+        return { ok: true, side, entry: p, stop: d.stop, tps, amt, lev };
+      } catch (e) { return { ok: false, why: String(e && e.message || e).slice(0, 120) }; } },
+    async go(sym) { const d = JUDGE.of(sym); if (!d || d.k === 'no') return;
+      const a = prompt(`🧪 تجربة على الورق — ${d.sg > 0 ? 'شراء' : 'بيع'} ${base(sym)}\nالمبلغ بالدولار (فلوس وهمية):`, String(S.set.lastPaper || 100)); if (a === null) return;
+      const l = prompt('الرافعة (1 = من غير رافعة):', String(S.set.lastPaperLev || 1)); if (l === null) return;
+      if (+l > 10 && !confirm(`رافعة ${+l} معناها إن حركة ${(100 / +l).toFixed(1)}% ضدك بتصفّي الصفقة. تكمل؟`)) return;
+      S.set.lastPaper = +a; S.set.lastPaperLev = +l; try { store.set('settings', S.set); } catch (e) {}
+      let r;
+      if (window.__SONAR_PASSIVE) {   // the fast view saves nothing: the server opens it in the Sonar that keeps the record
+        try { const q = await fetch('/paper', { method: 'POST', credentials: 'same-origin', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ sym, amt: +a, lev: +l }) });
+          r = q.ok ? await q.json() : { ok: false, why: q.status === 404 ? 'السيرفر لسه ماخدش التحديث — جرّب كمان 20 دقيقة' : 'السيرفر رفض الطلب (' + q.status + ')' }; }
+        catch (e) { r = { ok: false, why: 'مفيش اتصال بالسيرفر' }; }
+        if (r.ok) { toast(`🧪 اتسجلت على السيرفر: ${r.side === 'LONG' ? 'شراء' : 'بيع'} ${esc(base(sym))} على ${fp(r.entry)} · ${usd(r.amt)} × ${r.lev} — هتظهر في صفقاتك حالًا`, r.side === 'LONG' ? 'long' : 'short');
+          setTimeout(() => { try { sessionStorage.setItem('mirror.tab', 'trades'); } catch (e) {} location.reload(); }, 2500); }
+      } else {
+        r = PAPER.open({ sym, amt: +a, lev: +l });
+        if (r.ok) { toast(`🧪 تجربة على الورق: ${r.side === 'LONG' ? 'شراء' : 'بيع'} ${esc(base(sym))} على ${fp(r.entry)} · ${usd(r.amt)} × ${r.lev}`, r.side === 'LONG' ? 'long' : 'short'); try { $('#v21sheet').hidden = true; } catch (e) {} try { switchView('trades'); } catch (e) {} }
+      }
+      if (!r.ok) toast('⛔ ' + esc(r.why || 'ماتنفذتش'), 'err'); } };
+  const s0 = V21.sheet.bind(V21);
+  V21.sheet = function (sym) { s0(sym); try { const d = JUDGE.of(sym), box = $('#v21sin'); if (!box || !d || d.k === 'no' || box.querySelector('#v60paper')) return;
+      const row = box.querySelector('#v21full') ? box.querySelector('#v21full').parentNode : [...box.querySelectorAll('div')].pop();
+      const b = document.createElement('button'); b.className = 'v-btn'; b.id = 'v60paper'; b.textContent = '🧪 جرّبها على الورق'; b.onclick = () => PAPER.go(sym);
+      (row || box).appendChild(b); } catch (e) {} };
+  try { const h0 = HC.report.bind(HC); HC.report = function () { const o = h0.apply(this, arguments); try { o.v3060 = { paperOpen: S.trades.filter(t => t.mine && t.mode === 'sim').length }; } catch (e) {} return o; }; } catch (e) {}
+} catch (e) { console.warn('3.0.60', e); } }, 27000);
+window.SONAR_WEB = '3.0.60';
+} catch (e) { console.warn("baked 3.0.60", e); }
 </script>
 <div id="ctl" class="ctl" hidden></div>
 </body>

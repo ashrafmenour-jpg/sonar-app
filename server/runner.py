@@ -16,7 +16,7 @@ Around it:
   * first start: /data/import/*.json («كل بياناتي» export from the tablet) is loaded so learning continues
 No real orders: Sonar never places orders on an exchange.
 """
-import asyncio, base64, glob, hashlib, hmac, html, json, os, shutil, subprocess, time, traceback, urllib.request
+import asyncio, base64, re, glob, hashlib, hmac, html, json, os, shutil, subprocess, time, traceback, urllib.request
 from datetime import datetime, timezone
 from aiohttp import web, WSMsgType
 from playwright.async_api import async_playwright
@@ -433,6 +433,23 @@ async def h_ws(req):
         BRAIN.viewers.discard(ws); log(f'viewer left ({len(BRAIN.viewers)})')
         if not BRAIN.viewers: await BRAIN.cast(False)
     return ws
+async def h_paper(req):
+    """/paper (POST, signed in): the fast view's «🧪 جرّبها على الورق» — opens a PAPER trade in the server's Sonar (mode 'sim').
+    Only symbol, amount and leverage pass; the page takes side, stop and targets from its own decision. Never a real order."""
+    if not authed(req): raise web.HTTPForbidden()
+    try: o = await req.json()
+    except Exception: return web.json_response({'ok': False, 'why': 'طلب غير مفهوم'}, status=400)
+    sym = re.sub(r'[^A-Z0-9]', '', str(o.get('sym', '')).upper())[:24]
+    try: amt = float(o.get('amt', 0)); lev = int(float(o.get('lev', 1)))
+    except Exception: return web.json_response({'ok': False, 'why': 'المبلغ أو الرافعة مش أرقام'}, status=400)
+    if not sym or not (1 <= amt <= 1e6) or not (1 <= lev <= 50): return web.json_response({'ok': False, 'why': 'المبلغ أو الرافعة مش مظبوطين'}, status=400)
+    if not BRAIN.page: return web.json_response({'ok': False, 'why': 'Sonar على السيرفر لسه بيشتغل — جرّب بعد دقيقة'}, status=503)
+    try:
+        r = await asyncio.wait_for(BRAIN.page.evaluate("o => (window.PAPER && PAPER.open(o)) || { ok: false, why: 'Sonar على السيرفر لسه بيحمّل التحديث' }", {'sym': sym, 'amt': amt, 'lev': lev}), 30)
+    except Exception as e:
+        r = {'ok': False, 'why': 'السيرفر ماقدرش ينفذ: ' + str(e)[:80]}
+    log(f"paper {sym} {amt}x{lev}: {'ok' if r.get('ok') else r.get('why')}")
+    return web.json_response(r)
 async def h_upload(req):
     if not authed(req): raise web.HTTPForbidden()
     name = os.path.basename(req.query.get('name', 'file'))[:120] or 'file'
@@ -500,7 +517,7 @@ async def main():
     app = web.Application(client_max_size=60 * 1024 * 1024)
     app.router.add_route('*', '/login', h_login); app.router.add_get('/', h_fast); app.router.add_get('/live', h_index); app.router.add_get('/ws', h_ws)
     app.router.add_get('/state', h_state)
-    app.router.add_post('/upload', h_upload); app.router.add_get('/f/{k}', h_file); app.router.add_get('/dl/{n}', h_dl)
+    app.router.add_post('/upload', h_upload); app.router.add_post('/paper', h_paper); app.router.add_get('/f/{k}', h_file); app.router.add_get('/dl/{n}', h_dl)
     app.router.add_get('/c', h_collect); app.router.add_get('/c/{n}', h_collect)
     app.router.add_get('/status', h_status); app.router.add_get('/status.json', h_status); app.router.add_get('/health', h_health)
     app.router.add_get('/{n}', h_asset)
