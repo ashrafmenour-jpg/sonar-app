@@ -350,6 +350,18 @@ def simulate(f, t, sg, rule, cost_r_pct):
 
 MACRO = None
 MACRO_ROWS = []   # (window, R, in holdout) for every trade of every rule
+STRETCH = None    # BTC daily distance from its 50-day average + train-period thresholds
+STRETCH_ROWS = [] # (side, 'up'|'down'|'mid', R, in holdout)
+
+
+def stretch_of(t):
+    """'up' / 'down' when BTC's last completed daily close is in the top / bottom 10 % (train-period thresholds) of its
+    distance from the 50-day average, else 'mid' (pre-registered 3 Dec 2026)"""
+    d, hi, lo = STRETCH
+    i = d.index.searchsorted(t.floor('D'), side='left') - 1
+    if i < 0: return 'mid'
+    x = d.iloc[i]
+    return 'up' if x >= hi else 'down' if x <= lo else 'mid'
 def macro_of(t):
     """'fomc' / 'cpi' if the entry falls 12 h before to 24 h after a US release (FOMC ~18:00 UTC, CPI ~13:00 UTC), else 'other'
     (pre-registered 3 Dec 2026 with research/macro_dates.json)"""
@@ -402,7 +414,10 @@ def main():
     breadth = (r24 > 0).sum(axis=1) / r24.notna().sum(axis=1).replace(0, np.nan)
     breadth[r24.notna().sum(axis=1) < 8] = np.nan
     ctx = btc_context(data['BTCUSDT'], breadth)
-    global BTC_C; BTC_C = data['BTCUSDT'].c
+    global BTC_C, STRETCH; BTC_C = data['BTCUSDT'].c
+    _dc = BTC_C.resample('1D').last().dropna(); _dist = (_dc / _dc.rolling(50).mean() - 1).dropna()
+    _tr = _dist[_dist.index < pd.Timestamp(cfg['split']['holdout_from'], tz='UTC')]
+    STRETCH = (_dist, float(_tr.quantile(.9)), float(_tr.quantile(.1)))
     cost = 2 * (cfg['costs']['fee_pct_per_side'] + cfg['costs']['slippage_pct_per_side'])
     split = pd.Timestamp(cfg['split']['holdout_from'], tz='UTC'); out_rules = []
     for rule in cfg['rules']:
@@ -418,7 +433,7 @@ def main():
             r = simulate(F[s], t, sg, rule, cost)
             if not r: continue
             r.update(sym=s, side=sg, regime=str(ctx.regime.get(t, 'RANGE')), mood=str(ctx.mood.get(t, '')), macro=macro_of(t))
-            trades.append(r); open_until.append(r['exit_t']); per_coin[s] = r['exit_t']; MACRO_ROWS.append((r['macro'], r['R'], t >= split))
+            trades.append(r); open_until.append(r['exit_t']); per_coin[s] = r['exit_t']; MACRO_ROWS.append((r['macro'], r['R'], t >= split)); STRETCH_ROWS.append((sg, stretch_of(t), r['R'], t >= split))
             if r['why'] == 'stop': stops.append(r['exit_t']); stops.sort()
         T = pd.DataFrame(trades)
         if not len(T): out_rules.append({'id': rule['id'], 'name': rule['name'], 'stats': {'all': {'n': 0}}, 'verdict': ['few', 'ولا صفقة']}); continue
@@ -469,6 +484,26 @@ def main():
     mac['verdict'] = 'مثبت: الصفقات حوالين أخبار الفيدرالي والتضخم أوحش — نوقف التداول الأيام دي' if ok else 'مش مثبت: أيام الأخبار مش أوحش بشكل ثابت'
     report['macro'] = mac
     lines += ['', f"**أيام الأخبار الأمريكية (12 س قبل → 24 س بعد):** الفيدرالي {mac['fomc']['n']} صفقة {mac['fomc']['meanR']:+.3f}R · التضخم {mac['cpi']['n']} صفقة {mac['cpi']['meanR']:+.3f}R · باقي الأيام {mac['other']['n']} صفقة {mac['other']['meanR']:+.3f}R · t {mac['t_other_minus_news']} → {mac['verdict']}"]
+    # «BTC rose a lot → it will correct → don't chase» (Ashraf, 3 Dec 2026; pre-registered): a long entered while BTC is stretched
+    # UP (top 10 % of its distance above the 50-day average, train-period threshold) or a short entered while it is stretched
+    # DOWN, vs the same side otherwise. Proven only if chasing trades average ≥ 0.10R worse, Welch t ≥ 2, worse in train and holdout.
+    S2 = pd.DataFrame(STRETCH_ROWS, columns=['side', 'st', 'R', 'ho'])
+    chase = ((S2.side > 0) & (S2.st == 'up')) | ((S2.side < 0) & (S2.st == 'down'))
+    mk2 = lambda m: {'n': int(m.sum()), 'meanR': round(float(S2.R[m].mean()), 3) if m.sum() else None}
+    st = {'thresholds_pct': [round(STRETCH[2] * 100, 1), round(STRETCH[1] * 100, 1)], 'chase': mk2(chase), 'other': mk2(~chase),
+          'chase_long': mk2(chase & (S2.side > 0)), 'chase_short': mk2(chase & (S2.side < 0)),
+          'chase_train': mk2(chase & ~S2.ho), 'other_train': mk2(~chase & ~S2.ho), 'chase_holdout': mk2(chase & S2.ho), 'other_holdout': mk2(~chase & S2.ho),
+          't_other_minus_chase': welch(S2.R[chase], S2.R[~chase])}
+    ok2 = (st['chase']['meanR'] is not None and st['other']['meanR'] - st['chase']['meanR'] >= .10 and (st['t_other_minus_chase'] or 0) >= 2
+           and (st['chase_train']['meanR'] or 0) < (st['other_train']['meanR'] or 0) and (st['chase_holdout']['meanR'] or 0) < (st['other_holdout']['meanR'] or 0))
+    st['verdict'] = 'مثبت: الدخول ورا البيتكوين وهو متمدد أوحش — نصغّر أو نستنى' if ok2 else 'مش مثبت: الدخول والبيتكوين متمدد مش أوحش بشكل ثابت'
+    report['stretch'] = st
+    lines += ['', f"**البيتكوين متمدد (أعلى/أقل 10% بعد عن متوسط 50 يوم: فوق {st['thresholds_pct'][1]}% / تحت {st['thresholds_pct'][0]}%):** مطاردة {st['chase']['n']} صفقة {st['chase']['meanR']:+.3f}R (لونج {st['chase_long']['meanR']}، شورت {st['chase_short']['meanR']}) · الباقي {st['other']['n']} صفقة {st['other']['meanR']:+.3f}R · t {st['t_other_minus_chase']} → {st['verdict']}"]
+    try:
+        import trend_core
+        tc, tmd = trend_core.run(data['BTCUSDT'].c); report['trend_core'] = tc; lines += tmd
+    except Exception as e:
+        report['trend_core'] = {'error': str(e)[:200]}
     lines += ['', '**حدود:** ' + ' · '.join(report['limits'])]
     json.dump(report, open(os.path.join(a.out, 'backtest-latest.json'), 'w', encoding='utf-8'), ensure_ascii=False, indent=1, default=str)
     open(os.path.join(a.out, 'backtest-latest.md'), 'w', encoding='utf-8').write('\n'.join(lines) + '\n')
