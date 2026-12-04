@@ -16406,6 +16406,106 @@ try { setTimeout(function () { try {
 } catch (e) { console.warn('3.0.60', e); } }, 27000);
 window.SONAR_WEB = '3.0.60';
 } catch (e) { console.warn("baked 3.0.60", e); }
+
+/* ===== baked update 3.0.61 ===== */
+try { setTimeout(function () { try {
+/* Sonar 3.0.61 — Friday review 4 Dec 2026 (decisions after an independent red-team review; Ashraf: «نخليه نص… احنا بنجرب»).
+   A) Pre-trading account (paper, «حساب ما قبل التداول»): risk 0.5 % per decision FROM NOW (decisions before stay at 1 %, so the
+      record is not rewritten); the certificate's drawdown stays measured at 1 % so the smaller risk cannot flatter it; a 90-day
+      paper period 4 Dec → 4 Mar is added — with fewer than 100 decisions by then it is EXTENDED, never called passed or failed.
+   B) v3061 «رأي Sonar 2» runs BESIDE v3059 (v3059 is not edited): engine record in the same BTC state and direction ≥ 100 trades,
+      positive, both halves positive, ranked by the DAY-LEVEL t of that record (≥ 10 days); at most 2 picks per engine and one
+      major coin per direction (same-direction majors are one bet). Same yardstick as v3059. Judged on ≥ 30 pick-days.
+   C) v3062 exposure shadow (no live cap): every new non-own training trade is followed by the SAME yardstick and also by its
+      real result, split by same-side trades already open: < 300 vs ≥ 300 (fixed now). Proven only if ≥ 150 per group on BOTH
+      sides, ≥ 300 worse by ≥ 0.15R on both sides by BOTH measures, in at least 2 BTC states (≥ 50 per group in each).
+   D) v3063 «BTC deep below average» + weekly-oversold block, judged together: every new training short is tagged with BTC's
+      distance below its 50-day average (≤ −20 % = deep, fixed now); judged by DAYS (≥ 10 deep days): deep-day shorts worse by
+      ≥ 0.10R with t ≥ 2 on daily means. Real decisions blocked ONLY by the weekly-oversold rule are logged as ghosts and followed. */
+  if (typeof TRN === 'undefined' || !window.P22 || !window.P308) return;
+  const ACC = P22.ACC, ENGP = P308.ENG, tday = P308.tday, MIR = !!window.SONAR_MIRROR, DAYMS = 864e5;
+  const own = T => /^(مثبت|واعد)/.test(T.src || '') || T.flex || T.qk || T.lx || T.vb || T.sw || (typeof PICK !== 'undefined' && T.src === PICK.SRC);
+  // ---------- A) account risk 0.5 % from now, certificate drawdown at 1 %, 90-day period
+  if (!ACC.st.r61) { ACC.st.r61 = { from: Date.now(), risk: .5 }; ACC.st.risk = .5; ACC.st.p90 = { start: Date.UTC(2026, 11, 4), end: Date.UTC(2027, 2, 4) }; if (!MIR) store.set('p22.acc', ACC.st); }
+  const m0 = ACC.m.bind(ACC);
+  ACC.m = function () { const st = this.st, keep = st.risk; st.risk = 1; const o1 = m0(); st.risk = keep; const L = st.led, f = (st.r61 || {}).from || Infinity;
+    let eq = st.eq0, pk = eq, dd = 0; const curve = []; for (const l of L) { eq += eq * (l.t >= f ? (st.r61.risk || .5) : 1) / 100 * l.R; pk = Math.max(pk, eq); dd = Math.max(dd, (pk - eq) / pk * 100); curve.push([l.x, +eq.toFixed(2)]); }
+    return Object.assign(o1, { eq: +eq.toFixed(2), curve, ddLive: +dd.toFixed(2) }); };   // o1.dd stays the 1 % drawdown
+  const c0 = ACC.cert.bind(ACC);
+  ACC.cert = function () { const r = c0(); try { const P = this.st.p90; if (P) { const now = Date.now(), d = Math.max(0, Math.floor((now - P.start) / DAYMS)), n = r.a.n, end = now >= P.end;
+        r.C.push(['90 يوم على الورق (4 ديسمبر → 4 مارس) — لو أقل من 100 قرار بتتمد', end && n >= 100, end ? (n >= 100 ? 'خلصت' : `اتمدت: ${n} من 100 قرار`) : `يوم ${Math.min(90, d)} من 90`]); r.all = r.C.length; r.ok = r.C.filter(c => c[1]).length; } } catch (e) {} return r; };
+  // ---------- shared yardstick follower (stop −1R, first target, or marked to market after 72 h; costs in)
+  const yard = (x, p, now) => { let r = null; if (x.sg > 0) { if (p <= x.st) r = -1; else if (N(x.t1) && p >= x.t1) r = (x.t1 - x.e) / x.R0; } else { if (p >= x.st) r = -1; else if (N(x.t1) && p <= x.t1) r = (x.e - x.t1) / x.R0; }
+    if (r == null && now - x.t > 72 * 3600e3) r = x.sg * (p - x.e) / x.R0; return r == null ? null : r - (x.c || 0); };
+  const Z = () => ({ n: 0, s: 0, q: 0 }), add = (g, r) => { g.n++; g.s += r; g.q += r * r; };
+  const fz = g => { if (!g || !g.n) return null; const mu = g.s / g.n, v = g.n > 1 ? (g.q - g.n * mu * mu) / (g.n - 1) : 0; return { n: g.n, avgR: +mu.toFixed(3), t: v > 0 ? +(mu / Math.sqrt(v / g.n)).toFixed(2) : null }; };
+  const G = { st: Object.assign({ v61: { days: {} }, ex: { g: {}, F: [] }, dp: { d: {}, gh: [] } }, store.get('p3061', {})), save() { if (!MIR) store.set('p3061', this.st); } };
+  const regN = () => { try { return { down: 'DOWN', side: 'RANGE', up: 'UP' }[BTR.reg()] || String(BTR.reg()); } catch (e) { return '?'; } };
+  // ---------- B) opinion v2
+  const MAJ = new Set(['BTCUSDT', 'ETHUSDT', 'XRPUSDT', 'BNBUSDT', 'SOLUSDT', 'ADAUSDT', 'DOGEUSDT', 'TRXUSDT', 'LTCUSDT', 'LINKUSDT', 'AVAXUSDT', 'DOTUSDT', 'BCHUSDT', 'XLMUSDT', 'TONUSDT', 'SUIUSDT', 'UNIUSDT', 'HBARUSDT', 'NEARUSDT', 'APTUSDT']);
+  const cairo = () => { const p = new Intl.DateTimeFormat('en-CA', { timeZone: 'Africa/Cairo', year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', hourCycle: 'h23' }).formatToParts(new Date()), g = k => (p.find(x => x.type === k) || {}).value; return { day: `${g('year')}-${g('month')}-${g('day')}`, h: +g('hour') }; };
+  function dayT(src, sg, reg) { try { const L = (P221.LED.st.L || []).filter(r => r[2] === src && r[4] === sg && r[6] === reg).map(r => ({ t: r[0], v: r[5] })); const d = tday(L); return d && d.nd >= 10 && N(d.t) ? d.t : null; } catch (e) { return null; } }
+  function pick2() { const c = cairo(), V = G.st.v61; if (c.h < 10 || V.days[c.day] || !(TRN.st.open || []).length) return; const now = Date.now(), cand = [];
+    for (const T of TRN.st.open) { if (T.shd || !(T.R0 > 0) || !N(T.entry) || !N(T.t) || now - T.t > 12 * 3600e3) continue;
+      const dir = T.sg > 0 ? 'L' : 'S', e = TRN.ev(TRN.st.C['E|' + T.src + '|R:' + T.reg + '|D:' + dir]); if (!e || e.n < 100 || !(e.m > 0) || !(e.ha > 0) || !(e.hb > 0)) continue;
+      const dt = dayT(T.src, T.sg, T.reg); if (dt == null) continue; cand.push({ T, e, dt }); }
+    cand.sort((a, b) => b.dt - a.dt); const P = [], per = {}, maj = {}, seen = new Set();
+    for (const { T, e, dt } of cand) { if (seen.has(T.sym) || (per[T.src] || 0) >= 2 || (MAJ.has(T.sym) && maj[T.sg])) continue; seen.add(T.sym); per[T.src] = (per[T.src] || 0) + 1; if (MAJ.has(T.sym)) maj[T.sg] = 1;
+      P.push({ sym: T.sym, sg: T.sg, src: T.src, reg: T.reg, t: now, e: T.entry, st: T.stop, t1: T.tp1, R0: T.R0, c: (TRN.costR ? TRN.costR(T) : 0) || 0, rec: { n: e.n, m: +e.m.toFixed(3), dayT: +dt.toFixed(2) } }); if (P.length >= 5) break; }
+    V.days[c.day] = { at: now, n: cand.length, picks: P }; const ks = Object.keys(V.days).sort(); while (ks.length > 60) delete V.days[ks.shift()]; G.save(); }
+  // ---------- C) exposure shadow + D) deep-below-average shorts
+  function btcDist() { try { const K = BTCD.K; if (!K || K.c.length < 51) return null; const n = K.c.length; let s = 0; for (let j = n - 50; j < n; j++) s += K.c[j]; return K.c[n - 1] / (s / 50) - 1; } catch (e) { return null; } }
+  function tag() { const now = Date.now(), op = TRN.st.open || [];
+    for (const T of op) { if (T._c61 || T.shd || !N(T.t) || now - T.t > 10 * 60e3 || own(T) || !(T.R0 > 0) || !N(T.entry)) continue;
+      const side = T.sg > 0 ? 1 : -1; let x = 0; for (const U of op) if (U !== T && !U.shd && (U.sg > 0 ? 1 : -1) === side && N(U.t) && U.t < T.t) x++;
+      const bd = side < 0 ? btcDist() : null, g = regN(), hi = x >= 300 ? 'hi' : 'lo';
+      T._c61 = { s: side, hi, g, deep: bd != null && bd <= -.2 ? 1 : 0, bd };
+      const F = G.st.ex.F; if (F.length < 4000) F.push({ s: side, hi, g, sg: T.sg, e: T.entry, st: T.stop, t1: T.tp1, R0: T.R0, c: (TRN.costR ? TRN.costR(T) : 0) || 0, t: T.t, sym: T.sym }); } }
+  function follow() { const now = Date.now(), F = G.st.ex.F, keep = []; let ch = 0;
+    for (const x of F) { const p = S.prices && S.prices[x.sym]; const r = N(p) ? yard(x, p, now) : (now - x.t > 96 * 3600e3 ? NaN : null); if (r == null) { keep.push(x); continue; } ch++; if (!N(r)) continue;
+      const k = (x.s > 0 ? 'L' : 'S') + '|' + x.hi + '|yard'; for (const key of [k, k + '|' + x.g]) add(G.st.ex.g[key] || (G.st.ex.g[key] = Z()), r); }
+    G.st.ex.F = keep;
+    for (const d of Object.values(G.st.v61.days)) for (const x of d.picks) { if (x.R != null) continue; const p = S.prices && S.prices[x.sym]; if (!N(p)) continue; const r = yard(x, p, now); x.now = +(x.sg * (p - x.e) / x.R0 - x.c).toFixed(2); if (r != null) { x.R = +r.toFixed(3); ch++; } }
+    for (const x of G.st.dp.gh) { if (x.R != null) continue; const p = S.prices && S.prices[x.sym]; if (!N(p)) continue; const r = yard(x, p, now); if (r != null) { x.R = +r.toFixed(3); ch++; } }
+    if (ch) G.save(); }
+  const st0 = TRN.settle.bind(TRN); let k = 0;
+  TRN.settle = function (T, px, why, now) { const r = st0(T, px, why, now);
+    try { const c = T && T._c61; if (c && N(r)) { const kk = (c.s > 0 ? 'L' : 'S') + '|' + c.hi + '|real'; for (const key of [kk, kk + '|' + c.g]) add(G.st.ex.g[key] || (G.st.ex.g[key] = Z()), r);
+        if (c.s < 0) { const day = new Date(T.t).toISOString().slice(0, 10), D = G.st.dp.d[day] || (G.st.dp.d[day] = { deep: Z(), oth: Z() }); add(c.deep ? D.deep : D.oth, r); }
+        if (++k % 10 === 0) G.save(); } } catch (e) {} return r; };
+  // real decisions blocked ONLY by the weekly-oversold rule → ghosts
+  try { const cl0 = JUDGE.classify.bind(JUDGE);
+    JUDGE.classify = function (x) { const r = cl0(x); try { if (r && r.k === 'no' && x && x.sg < 0 && /تشبع بيع أسبوعي/.test(r.why || '')) { let only = true; try { const w = JUDGE.wOS; JUDGE.wOS = () => false; const r2 = cl0(x); JUDGE.wOS = w; only = r2 && r2.k !== 'no'; } catch (e) {}
+          const L = G.st.dp.gh; if (only && N(x.p) && N(x.stop) && !L.some(g => g.sym === x.sym && Date.now() - g.t < 12 * 3600e3)) { L.push({ sym: x.sym, sg: -1, t: Date.now(), e: x.p, st: x.stop, t1: x.tp1, R0: Math.abs(x.stop - x.p), c: 0, grade: x.grade }); if (L.length > 300) L.shift(); G.save(); } } } catch (e) {} return r; }; } catch (e) {}
+  if (!MIR) { setInterval(() => { try { pick2(); } catch (e) {} }, 60e3); setInterval(() => { try { tag(); } catch (e) {} }, 20e3); setInterval(() => { try { follow(); } catch (e) {} }, 60e3); }
+  window.G3061 = { G, pick2, follow, tag };
+  // ---------- show v2 under the v3059 card
+  try { const p0 = protHTML; protHTML = function () { let h = p0.apply(this, arguments); try { const st = MIR ? (store.get('p3061', null) || G.st) : G.st, V = st.v61, ks = Object.keys(V.days || {}).sort(), d = ks.length ? V.days[ks[ks.length - 1]] : null, all = [];
+        for (const x of Object.values(V.days || {})) for (const q of x.picks) if (q.R != null) all.push(q.R);
+        const rr = v => (v >= 0 ? '+' : '') + v.toFixed(2) + 'R', n = all.length, m = n ? all.reduce((a, b) => a + b, 0) / n : 0;
+        const b = `<div class="rk-w" style="margin:-4px 0 10px;opacity:.95"><b>رأي Sonar 2</b> <small style="opacity:.7">(أدق: سجل 100 صفقة بالأيام · محرك واحد بحد أقصى 2 · عملة كبيرة واحدة لكل اتجاه)</small><br>` +
+          (d ? (d.picks.length ? d.picks.map(x => `${esc(base(x.sym))} ${x.sg > 0 ? 'لونج' : 'شورت'} · ${esc(x.src)} — ${x.R != null ? `<b>${rr(x.R)}</b>` : x.now != null ? `دلوقتي ${rr(x.now)}` : 'لسه'}`).join(' · ') : 'مفيش فرصة عدّت الشروط الأدق') : 'أول رأي الساعة 10 الصبح') +
+          `<br><small style="opacity:.75">${n ? `السجل: ${n} رأي اتقفل · متوسط ${rr(m)}` : 'السجل: لسه'}</small></div>`;
+        const i = h.indexOf('</ol></div>'); h = i > 0 ? h.slice(0, i + 11) + b + h.slice(i + 11) : b + h; } catch (e) {} return h; }; } catch (e) {}
+  // ---------- report
+  try { const h0 = HC.report.bind(HC); HC.report = function () { const o = h0.apply(this, arguments);
+    try { const st = MIR ? (store.get('p3061', null) || G.st) : G.st, V = st.v61, all = [];
+      for (const x of Object.values(V.days || {})) for (const q of x.picks) if (q.R != null) all.push(q.R);
+      const ks = Object.keys(V.days || {}).sort(), last = ks.length ? V.days[ks[ks.length - 1]] : null;
+      o.v3061 = { days: ks.length, closed: all.length, avgR: all.length ? +(all.reduce((a, b) => a + b, 0) / all.length).toFixed(3) : null, verdictAt: '30 يوم اختيار', last: last ? last.picks.map(x => ({ sym: x.sym, sg: x.sg, src: x.src, rec: x.rec, R: x.R })) : null };
+      const g = st.ex.g, gg = k => fz(g[k]); let ready = true, worse = true; const ex = {};
+      for (const s of ['L', 'S']) for (const m of ['yard', 'real']) { const lo = gg(`${s}|lo|${m}`), hi = gg(`${s}|hi|${m}`); ex[`${s}|${m}`] = { lt300: lo, ge300: hi }; if (!lo || !hi || lo.n < 150 || hi.n < 150) ready = false; else if (!(hi.avgR <= lo.avgR - .15)) worse = false; }
+      const states = ['DOWN', 'RANGE', 'UP', 'REBOUND'].filter(r => ['L', 'S'].every(s => { const lo = gg(`${s}|lo|real|${r}`), hi = gg(`${s}|hi|real|${r}`); return lo && hi && lo.n >= 50 && hi.n >= 50 && hi.avgR <= lo.avgR - .15; }));
+      o.v3062 = Object.assign(ex, { pending: st.ex.F.length, statesOk: states, verdict: !ready ? 'لسه' : worse && states.length >= 2 ? 'مثبت: التعرض فوق 300 مضر بالمسطرتين وفي حالتين سوق — نبني سقف التعرض' : 'مش مثبت' });
+      const D = Object.entries(st.dp.d || {}).filter(([, v]) => v.deep.n && v.oth.n), dd = D.map(([, v]) => v.deep.s / v.deep.n - v.oth.s / v.oth.n), n = dd.length, mu = n ? dd.reduce((a, b) => a + b, 0) / n : null,
+        sd = n > 1 ? Math.sqrt(dd.reduce((a, b) => a + (b - mu) ** 2, 0) / (n - 1)) : 0, tt = n > 1 && sd > 0 ? mu / (sd / Math.sqrt(n)) : null, GH = st.dp.gh.filter(x => x.R != null);
+      o.v3063 = { deepDays: n, deepMinusOtherR: mu == null ? null : +mu.toFixed(3), t: tt == null ? null : +tt.toFixed(2), btcDistNow: (() => { const v = btcDist(); return v == null ? null : +(v * 100).toFixed(1); })(),
+        wosGhosts: { n: st.dp.gh.length, closed: GH.length, avgR: GH.length ? +(GH.reduce((a, x) => a + x.R, 0) / GH.length).toFixed(3) : null },
+        verdict: n < 10 ? `لسه (${n}/10 يوم البيتكوين فيه تحت متوسطه بـ 20%)` : mu <= -.1 && tt != null && tt <= -2 ? 'مثبت: الشورت والبيتكوين واقع تحت متوسطه أوحش — نمنعه' : 'مش مثبت' };
+      o.v3061acc = { risk: ACC.st.r61, p90: ACC.st.p90 }; } catch (e) { o.v3061err = String(e).slice(0, 120); } return o; }; } catch (e) {}
+} catch (e) { console.warn('3.0.61', e); } }, 28000);
+window.SONAR_WEB = '3.0.61';
+} catch (e) { console.warn("baked 3.0.61", e); }
 </script>
 <div id="ctl" class="ctl" hidden></div>
 </body>
