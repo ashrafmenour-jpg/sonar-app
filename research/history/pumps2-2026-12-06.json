@@ -1,0 +1,144 @@
+{
+ "app": "sonar-pumps2",
+ "v": 1,
+ "at": "2026-12-06T07:45:45Z",
+ "pairs": 465,
+ "pool_rows": {
+  "train": 4948,
+  "holdout": 18120
+ },
+ "from": "2022-01-31",
+ "to": "2026-10-27",
+ "e2_fill_pct": 70.8,
+ "pool_all": {
+  "e1L": {
+   "avgR": -0.08
+  },
+  "e1S": {
+   "avgR": 0.015
+  },
+  "e2L": {
+   "avgR": -0.035
+  },
+  "e2S": {
+   "avgR": 0.039
+  }
+ },
+ "rule_squeeze": {
+  "e1": {
+   "trades": 3300,
+   "long": 3257,
+   "short": 43,
+   "avgR": -0.117,
+   "t_daily": -3.96,
+   "half1_R": -0.072,
+   "half2_R": -0.145,
+   "train_avgR": 0.048,
+   "verdict": "مفيش ميزة"
+  },
+  "e2": {
+   "trades": 3300,
+   "long": 3257,
+   "short": 43,
+   "avgR": -0.056,
+   "t_daily": -1.79,
+   "half1_R": 0.007,
+   "half2_R": -0.09,
+   "train_avgR": 0.009,
+   "verdict": "مفيش ميزة"
+  }
+ },
+ "models": {
+  "gbm": {
+   "e1": {
+    "days": 1022,
+    "top_R": -0.0,
+    "t_top": -0.02,
+    "random_R": -0.009,
+    "momentum_R": -0.052,
+    "t_vs_random": 0.36,
+    "t_vs_momentum": 1.99,
+    "half1_R": 0.003,
+    "half2_R": -0.004,
+    "verdict": "مفيش ميزة"
+   },
+   "e2": {
+    "days": 1022,
+    "top_R": 0.005,
+    "t_top": 0.33,
+    "random_R": 0.013,
+    "momentum_R": -0.042,
+    "t_vs_random": -0.43,
+    "t_vs_momentum": 2.62,
+    "half1_R": 0.022,
+    "half2_R": -0.011,
+    "verdict": "مفيش ميزة"
+   }
+  },
+  "logit": {
+   "e1": {
+    "days": 1022,
+    "top_R": 0.014,
+    "t_top": 0.78,
+    "random_R": -0.009,
+    "momentum_R": -0.052,
+    "t_vs_random": 0.98,
+    "t_vs_momentum": 2.58,
+    "half1_R": -0.007,
+    "half2_R": 0.036,
+    "verdict": "مفيش ميزة"
+   },
+   "e2": {
+    "days": 1022,
+    "top_R": 0.019,
+    "t_top": 1.38,
+    "random_R": 0.013,
+    "momentum_R": -0.042,
+    "t_vs_random": 0.33,
+    "t_vs_momentum": 3.19,
+    "half1_R": 0.012,
+    "half2_R": 0.026,
+    "verdict": "مفيش ميزة"
+   }
+  }
+ },
+ "futures_deciles_holdout": {
+  "fund_last": {
+   "low10_longR": -0.152,
+   "high10_longR": -0.058,
+   "low10_shortR": 0.053,
+   "high10_shortR": 0.018
+  },
+  "fund_3d": {
+   "low10_longR": -0.178,
+   "high10_longR": -0.061,
+   "low10_shortR": 0.069,
+   "high10_shortR": 0.017
+  },
+  "oi_chg": {
+   "low10_longR": -0.125,
+   "high10_longR": -0.084,
+   "low10_shortR": 0.043,
+   "high10_shortR": 0.013
+  },
+  "ls_top": {
+   "low10_longR": -0.032,
+   "high10_longR": -0.086,
+   "low10_shortR": -0.032,
+   "high10_shortR": 0.015
+  },
+  "ls_all": {
+   "low10_longR": 0.023,
+   "high10_longR": -0.084,
+   "low10_shortR": -0.066,
+   "high10_shortR": 0.01
+  },
+  "taker": {
+   "low10_longR": -0.132,
+   "high10_longR": -0.02,
+   "low10_shortR": 0.039,
+   "high10_shortR": -0.042
+  }
+ },
+ "seconds": 617
+}
