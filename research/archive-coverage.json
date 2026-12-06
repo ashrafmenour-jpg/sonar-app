@@ -1,6 +1,6 @@
 {
  "meta": {
-  "at": "2026-11-29T20:52Z",
+  "at": "2026-12-06T02:34Z",
   "usdt_pairs_ever": 776,
   "still_trading": 523,
   "delisted": 253,
@@ -10,163 +10,163 @@
   "futures metrics (OI, long/short, taker)": {
    "BTCUSDT": {
     "first": "2020-09-01",
-    "last": "2026-11-28",
-    "files": 2280
+    "last": "2026-12-04",
+    "files": 2286
    },
    "ETHUSDT": {
     "first": "2021-12-01",
-    "last": "2026-11-28",
-    "files": 1824
+    "last": "2026-12-04",
+    "files": 1830
    },
    "SOLUSDT": {
     "first": "2021-12-01",
-    "last": "2026-11-28",
-    "files": 1824
+    "last": "2026-12-04",
+    "files": 1830
    },
    "DOGEUSDT": {
     "first": "2021-12-01",
-    "last": "2026-11-28",
-    "files": 1824
+    "last": "2026-12-04",
+    "files": 1830
    },
    "LINKUSDT": {
     "first": "2021-12-01",
-    "last": "2026-11-28",
-    "files": 1824
+    "last": "2026-12-04",
+    "files": 1830
    }
   },
   "futures bookDepth (depth bands)": {
    "BTCUSDT": {
     "first": "2023-01-01",
-    "last": "2026-11-28",
-    "files": 1424
+    "last": "2026-12-04",
+    "files": 1430
    },
    "ETHUSDT": {
     "first": "2023-01-01",
-    "last": "2026-11-28",
-    "files": 1425
+    "last": "2026-12-04",
+    "files": 1431
    },
    "SOLUSDT": {
     "first": "2023-01-01",
-    "last": "2026-11-28",
-    "files": 1422
+    "last": "2026-12-04",
+    "files": 1428
    },
    "DOGEUSDT": {
     "first": "2023-01-01",
-    "last": "2026-11-28",
-    "files": 1424
+    "last": "2026-12-04",
+    "files": 1430
    },
    "LINKUSDT": {
     "first": "2023-01-01",
-    "last": "2026-11-28",
-    "files": 1424
+    "last": "2026-12-04",
+    "files": 1430
    }
   },
   "futures fundingRate (monthly)": {
    "BTCUSDT": {
     "first": "2020-01",
-    "last": "2026-10",
-    "files": 82
+    "last": "2026-11",
+    "files": 83
    },
    "ETHUSDT": {
     "first": "2020-01",
-    "last": "2026-10",
-    "files": 82
+    "last": "2026-11",
+    "files": 83
    },
    "SOLUSDT": {
     "first": "2020-09",
-    "last": "2026-10",
-    "files": 74
+    "last": "2026-11",
+    "files": 75
    },
    "DOGEUSDT": {
     "first": "2020-07",
-    "last": "2026-10",
-    "files": 76
+    "last": "2026-11",
+    "files": 77
    },
    "LINKUSDT": {
     "first": "2020-01",
-    "last": "2026-10",
-    "files": 82
+    "last": "2026-11",
+    "files": 83
    }
   },
   "futures premiumIndexKlines 1h (monthly)": {
    "BTCUSDT": {
     "first": "2020-01",
-    "last": "2026-10",
-    "files": 82
+    "last": "2026-11",
+    "files": 83
    },
    "ETHUSDT": {
     "first": "2020-01",
-    "last": "2026-10",
-    "files": 82
+    "last": "2026-11",
+    "files": 83
    },
    "SOLUSDT": {
     "first": "2020-09",
-    "last": "2026-10",
-    "files": 74
+    "last": "2026-11",
+    "files": 75
    },
    "DOGEUSDT": {
     "first": "2020-07",
-    "last": "2026-10",
-    "files": 76
+    "last": "2026-11",
+    "files": 77
    },
    "LINKUSDT": {
     "first": "2020-01",
-    "last": "2026-10",
-    "files": 82
+    "last": "2026-11",
+    "files": 83
    }
   },
   "futures aggTrades (monthly)": {
    "BTCUSDT": {
     "first": "2020-01",
-    "last": "2026-10",
-    "files": 82
+    "last": "2026-11",
+    "files": 83
    },
    "ETHUSDT": {
     "first": "2020-01",
-    "last": "2026-10",
-    "files": 82
+    "last": "2026-11",
+    "files": 83
    },
    "SOLUSDT": {
     "first": "2020-09",
-    "last": "2026-10",
-    "files": 74
+    "last": "2026-11",
+    "files": 75
    },
    "DOGEUSDT": {
     "first": "2020-07",
-    "last": "2026-10",
-    "files": 76
+    "last": "2026-11",
+    "files": 77
    },
    "LINKUSDT": {
     "first": "2020-01",
-    "last": "2026-10",
-    "files": 82
+    "last": "2026-11",
+    "files": 83
    }
   },
   "futures klines 1h (monthly)": {
    "BTCUSDT": {
     "first": "2020-01",
-    "last": "2026-10",
-    "files": 82
+    "last": "2026-11",
+    "files": 83
    },
    "ETHUSDT": {
     "first": "2020-01",
-    "last": "2026-10",
-    "files": 82
+    "last": "2026-11",
+    "files": 83
    },
    "SOLUSDT": {
     "first": "2020-09",
-    "last": "2026-10",
-    "files": 74
+    "last": "2026-11",
+    "files": 75
    },
    "DOGEUSDT": {
     "first": "2020-07",
-    "last": "2026-10",
-    "files": 76
+    "last": "2026-11",
+    "files": 77
    },
    "LINKUSDT": {
     "first": "2020-01",
-    "last": "2026-10",
-    "files": 82
+    "last": "2026-11",
+    "files": 83
    }
   },
   "spot klines 1h (monthly)": {
