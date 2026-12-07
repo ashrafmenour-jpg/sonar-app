@@ -1,0 +1,46 @@
+name: Sonar explosion study 3 (lead time — early signs)
+# Runs research/pumps3.py (is there a price/volume sign BEFORE a coin runs, and does buying it pay?) and publishes
+# research/pumps3-latest.json + .md to the `research-data` branch.
+on:
+  workflow_dispatch:
+  schedule: [{ cron: '17 7 * * 0' }]     # every Sunday 09:17 Cairo
+  push:
+    branches: [dev]
+    paths: ['research/pumps3.py', '.github/workflows/pumps3.yml']
+permissions:
+  contents: write
+concurrency: { group: pumps3, cancel-in-progress: false }
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 170
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.12' }
+      - run: pip install pandas==2.2.3 numpy==2.1.3
+      - name: 4h candle cache
+        uses: actions/cache@v4
+        with:
+          path: research/cache4h
+          key: candles4h-${{ github.run_id }}
+          restore-keys: candles4h-
+      - name: Universe (all USDT spot pairs ever listed)
+        run: git fetch -q origin research-data && git show origin/research-data:research/universe.json > /tmp/universe.json
+      - name: Run the study
+        run: python research/pumps3.py --universe /tmp/universe.json --out /tmp/out
+      - name: Publish to research-data
+        run: |
+          git config user.name "sonar-research"; git config user.email "sonar-research@users.noreply.github.com"
+          cat /tmp/out/pumps3-latest.md >> $GITHUB_STEP_SUMMARY
+          for i in 1 2 3 4 5; do   # other research jobs push to the same branch: re-read it and retry
+            git fetch -q origin research-data && git checkout -q -B research-data origin/research-data
+            mkdir -p research/history
+            cp /tmp/out/pumps3-latest.json /tmp/out/pumps3-latest.md research/
+            cp /tmp/out/pumps3-latest.json research/history/pumps3-$(date -u +%Y-%m-%d).json
+            git add research/pumps3-latest.json research/pumps3-latest.md research/history
+            git commit -qm "explosion study 3 $(date -u +%Y-%m-%d)" || true
+            git push -q origin research-data && exit 0
+            sleep $((10 * i))
+          done
+          exit 1
