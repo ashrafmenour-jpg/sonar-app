@@ -1,0 +1,620 @@
+{
+ "app": "sonar-pumps3",
+ "v": 1,
+ "at": "2026-12-07T12:19:37Z",
+ "pairs_loaded": 643,
+ "seconds": 45,
+ "control": {
+  "holdout_candles": 1297014,
+  "hit_pct": 2.769,
+  "trade_mean_pct": -0.446,
+  "train_hit_pct": 3.216
+ },
+ "rules": {
+  "L0": {
+   "name": "الكاشف المتأخر (شمعة 4س: +3% وفوليوم 2.5×) — مقياس التأخير",
+   "stats": {
+    "all": {
+     "n": 43555,
+     "coins": 605,
+     "hit_pct": 10.99,
+     "hits": 4787,
+     "lift": 3.97,
+     "trade_mean_pct": -0.41,
+     "win_pct": 33.7,
+     "median_run24_pct": 7.72,
+     "median_above_low12_pct": 14.47,
+     "t": -2.6,
+     "days": 1733
+    },
+    "train": {
+     "n": 17158,
+     "coins": 383,
+     "hit_pct": 10.73,
+     "hits": 1841,
+     "lift": 3.88,
+     "trade_mean_pct": -0.44,
+     "win_pct": 33.6,
+     "median_run24_pct": 7.56,
+     "median_above_low12_pct": 13.71,
+     "t": -2.06,
+     "days": 700
+    },
+    "holdout": {
+     "n": 26397,
+     "coins": 571,
+     "hit_pct": 11.16,
+     "hits": 2946,
+     "lift": 4.03,
+     "trade_mean_pct": -0.39,
+     "win_pct": 33.8,
+     "median_run24_pct": 7.84,
+     "median_above_low12_pct": 14.99,
+     "t": -1.78,
+     "days": 1033
+    },
+    "ho_half1": {
+     "n": 13198,
+     "coins": 436,
+     "hit_pct": 10.08,
+     "hits": 1331,
+     "lift": 3.64,
+     "trade_mean_pct": -0.15,
+     "win_pct": 36.4,
+     "median_run24_pct": 7.55,
+     "median_above_low12_pct": 15.15,
+     "t": -0.41,
+     "days": 479
+    },
+    "ho_half2": {
+     "n": 13199,
+     "coins": 503,
+     "hit_pct": 12.24,
+     "hits": 1615,
+     "lift": 4.42,
+     "trade_mean_pct": -0.63,
+     "win_pct": 31.2,
+     "median_run24_pct": 8.12,
+     "median_above_low12_pct": 14.81,
+     "t": -2.66,
+     "days": 555
+    },
+    "by_year": {
+     "2022": {
+      "n": 7855,
+      "hit_pct": 11.19,
+      "trade_mean_pct": -0.89
+     },
+     "2023": {
+      "n": 9303,
+      "hit_pct": 10.34,
+      "trade_mean_pct": -0.05
+     },
+     "2024": {
+      "n": 10482,
+      "hit_pct": 10.59,
+      "trade_mean_pct": 0.22
+     },
+     "2025": {
+      "n": 8800,
+      "hit_pct": 10.23,
+      "trade_mean_pct": -1.04
+     },
+     "2026": {
+      "n": 7115,
+      "hit_pct": 13.16,
+      "trade_mean_pct": -0.48
+     }
+    },
+    "by_liq_daily_usd": {
+     "<1M": {
+      "n": 4071,
+      "hit_pct": 10.86,
+      "lift": 3.92,
+      "trade_mean_pct": -0.04
+     },
+     "1-5M": {
+      "n": 19057,
+      "hit_pct": 10.38,
+      "lift": 3.75,
+      "trade_mean_pct": -0.25
+     },
+     ">=5M": {
+      "n": 20427,
+      "hit_pct": 11.58,
+      "lift": 4.18,
+      "trade_mean_pct": -0.63
+     }
+    }
+   },
+   "verdict": [
+    "yardstick",
+    "مقياس التأخير"
+   ]
+  },
+  "Q1": {
+   "name": "فوليوم هادي: حركة 24س ≤ 3% وفوليوم الشمعة ≥ 3×",
+   "stats": {
+    "all": {
+     "n": 26237,
+     "coins": 617,
+     "hit_pct": 5.92,
+     "hits": 1554,
+     "lift": 2.14,
+     "trade_mean_pct": 0.05,
+     "win_pct": 40.7,
+     "median_run24_pct": 0.73,
+     "median_above_low12_pct": 5.97,
+     "t": 0.33,
+     "days": 1725
+    },
+    "train": {
+     "n": 10403,
+     "coins": 381,
+     "hit_pct": 5.81,
+     "hits": 604,
+     "lift": 2.1,
+     "trade_mean_pct": 0.28,
+     "win_pct": 42.8,
+     "median_run24_pct": 0.92,
+     "median_above_low12_pct": 5.8,
+     "t": 1.21,
+     "days": 696
+    },
+    "holdout": {
+     "n": 15834,
+     "coins": 581,
+     "hit_pct": 6.0,
+     "hits": 950,
+     "lift": 2.17,
+     "trade_mean_pct": -0.1,
+     "win_pct": 39.4,
+     "median_run24_pct": 0.6,
+     "median_above_low12_pct": 6.09,
+     "t": -0.43,
+     "days": 1029
+    },
+    "ho_half1": {
+     "n": 7917,
+     "coins": 442,
+     "hit_pct": 6.23,
+     "hits": 493,
+     "lift": 2.25,
+     "trade_mean_pct": 0.17,
+     "win_pct": 41.8,
+     "median_run24_pct": 0.69,
+     "median_above_low12_pct": 6.7,
+     "t": 0.44,
+     "days": 531
+    },
+    "ho_half2": {
+     "n": 7917,
+     "coins": 506,
+     "hit_pct": 5.77,
+     "hits": 457,
+     "lift": 2.08,
+     "trade_mean_pct": -0.36,
+     "win_pct": 36.9,
+     "median_run24_pct": 0.51,
+     "median_above_low12_pct": 5.5,
+     "t": -1.49,
+     "days": 499
+    },
+    "by_year": {
+     "2022": {
+      "n": 4105,
+      "hit_pct": 6.67,
+      "trade_mean_pct": -0.26
+     },
+     "2023": {
+      "n": 6298,
+      "hit_pct": 5.24,
+      "trade_mean_pct": 0.63
+     },
+     "2024": {
+      "n": 6102,
+      "hit_pct": 6.37,
+      "trade_mean_pct": 0.56
+     },
+     "2025": {
+      "n": 4736,
+      "hit_pct": 5.74,
+      "trade_mean_pct": -0.85
+     },
+     "2026": {
+      "n": 4996,
+      "hit_pct": 5.78,
+      "trade_mean_pct": -0.19
+     }
+    },
+    "by_liq_daily_usd": {
+     "<1M": {
+      "n": 4260,
+      "hit_pct": 4.69,
+      "lift": 1.7,
+      "trade_mean_pct": 0.34
+     },
+     "1-5M": {
+      "n": 12751,
+      "hit_pct": 5.13,
+      "lift": 1.85,
+      "trade_mean_pct": 0.13
+     },
+     ">=5M": {
+      "n": 9226,
+      "hit_pct": 7.59,
+      "lift": 2.74,
+      "trade_mean_pct": -0.19
+     }
+    }
+   },
+   "verdict": [
+    "no",
+    "مفيش ميزة"
+   ]
+  },
+  "Q2": {
+   "name": "انضغاط + فوليوم: عرض بولينجر في أدنى 20% وفوليوم ≥ 2× وحركة 24س ≤ 4%",
+   "stats": {
+    "all": {
+     "n": 22131,
+     "coins": 608,
+     "hit_pct": 4.17,
+     "hits": 923,
+     "lift": 1.51,
+     "trade_mean_pct": -0.14,
+     "win_pct": 41.4,
+     "median_run24_pct": 0.9,
+     "median_above_low12_pct": 4.52,
+     "t": -0.74,
+     "days": 1644
+    },
+    "train": {
+     "n": 8788,
+     "coins": 376,
+     "hit_pct": 4.48,
+     "hits": 394,
+     "lift": 1.62,
+     "trade_mean_pct": 0.04,
+     "win_pct": 42.6,
+     "median_run24_pct": 1.14,
+     "median_above_low12_pct": 4.59,
+     "t": 0.13,
+     "days": 656
+    },
+    "holdout": {
+     "n": 13343,
+     "coins": 574,
+     "hit_pct": 3.96,
+     "hits": 529,
+     "lift": 1.43,
+     "trade_mean_pct": -0.25,
+     "win_pct": 40.7,
+     "median_run24_pct": 0.75,
+     "median_above_low12_pct": 4.46,
+     "t": -1.01,
+     "days": 988
+    },
+    "ho_half1": {
+     "n": 6671,
+     "coins": 426,
+     "hit_pct": 4.09,
+     "hits": 273,
+     "lift": 1.48,
+     "trade_mean_pct": 0.02,
+     "win_pct": 42.9,
+     "median_run24_pct": 0.86,
+     "median_above_low12_pct": 4.82,
+     "t": 0.06,
+     "days": 460
+    },
+    "ho_half2": {
+     "n": 6672,
+     "coins": 498,
+     "hit_pct": 3.84,
+     "hits": 256,
+     "lift": 1.39,
+     "trade_mean_pct": -0.53,
+     "win_pct": 38.4,
+     "median_run24_pct": 0.64,
+     "median_above_low12_pct": 4.08,
+     "t": -1.83,
+     "days": 529
+    },
+    "by_year": {
+     "2022": {
+      "n": 4013,
+      "hit_pct": 5.63,
+      "trade_mean_pct": -0.37
+     },
+     "2023": {
+      "n": 4775,
+      "hit_pct": 3.52,
+      "trade_mean_pct": 0.38
+     },
+     "2024": {
+      "n": 5343,
+      "hit_pct": 3.95,
+      "trade_mean_pct": 0.27
+     },
+     "2025": {
+      "n": 4629,
+      "hit_pct": 4.02,
+      "trade_mean_pct": -1.05
+     },
+     "2026": {
+      "n": 3371,
+      "hit_pct": 3.92,
+      "trade_mean_pct": 0.02
+     }
+    },
+    "by_liq_daily_usd": {
+     "<1M": {
+      "n": 4031,
+      "hit_pct": 4.47,
+      "lift": 1.61,
+      "trade_mean_pct": 0.23
+     },
+     "1-5M": {
+      "n": 11109,
+      "hit_pct": 4.0,
+      "lift": 1.44,
+      "trade_mean_pct": -0.11
+     },
+     ">=5M": {
+      "n": 6991,
+      "hit_pct": 4.28,
+      "lift": 1.54,
+      "trade_mean_pct": -0.4
+     }
+    }
+   },
+   "verdict": [
+    "no",
+    "مفيش ميزة"
+   ]
+  },
+  "Q3": {
+   "name": "اختراق من ضيق: مدى 7 أيام ≤ 35% من مدى 30 يوم + كسر أعلى 7 أيام + فوليوم ≥ 2× + حركة 24س ≤ 12%",
+   "stats": {
+    "all": {
+     "n": 2105,
+     "coins": 510,
+     "hit_pct": 5.27,
+     "hits": 111,
+     "lift": 1.9,
+     "trade_mean_pct": 0.02,
+     "win_pct": 41.0,
+     "median_run24_pct": 6.56,
+     "median_above_low12_pct": 10.39,
+     "t": 0.06,
+     "days": 741
+    },
+    "train": {
+     "n": 855,
+     "coins": 305,
+     "hit_pct": 4.8,
+     "hits": 41,
+     "lift": 1.73,
+     "trade_mean_pct": -0.24,
+     "win_pct": 38.8,
+     "median_run24_pct": 6.19,
+     "median_above_low12_pct": 9.85,
+     "t": -0.46,
+     "days": 305
+    },
+    "holdout": {
+     "n": 1250,
+     "coins": 445,
+     "hit_pct": 5.6,
+     "hits": 70,
+     "lift": 2.02,
+     "trade_mean_pct": 0.21,
+     "win_pct": 42.5,
+     "median_run24_pct": 6.89,
+     "median_above_low12_pct": 10.76,
+     "t": 0.38,
+     "days": 436
+    },
+    "ho_half1": {
+     "n": 625,
+     "coins": 298,
+     "hit_pct": 4.48,
+     "hits": 28,
+     "lift": 1.62,
+     "trade_mean_pct": -0.02,
+     "win_pct": 41.4,
+     "median_run24_pct": 6.92,
+     "median_above_low12_pct": 10.86,
+     "t": -0.02,
+     "days": 177
+    },
+    "ho_half2": {
+     "n": 625,
+     "coins": 313,
+     "hit_pct": 6.72,
+     "hits": 42,
+     "lift": 2.43,
+     "trade_mean_pct": 0.43,
+     "win_pct": 43.5,
+     "median_run24_pct": 6.82,
+     "median_above_low12_pct": 10.68,
+     "t": 0.65,
+     "days": 260
+    },
+    "by_year": {
+     "2022": {
+      "n": 357,
+      "hit_pct": 5.32,
+      "trade_mean_pct": -0.38
+     },
+     "2023": {
+      "n": 498,
+      "hit_pct": 4.42,
+      "trade_mean_pct": -0.14
+     },
+     "2024": {
+      "n": 442,
+      "hit_pct": 4.98,
+      "trade_mean_pct": 1.12
+     },
+     "2025": {
+      "n": 522,
+      "hit_pct": 5.36,
+      "trade_mean_pct": -0.56
+     },
+     "2026": {
+      "n": 286,
+      "hit_pct": 6.99,
+      "trade_mean_pct": 0.19
+     }
+    },
+    "by_liq_daily_usd": {
+     "<1M": {
+      "n": 439,
+      "hit_pct": 5.47,
+      "lift": 1.97,
+      "trade_mean_pct": 0.52
+     },
+     "1-5M": {
+      "n": 1081,
+      "hit_pct": 6.01,
+      "lift": 2.17,
+      "trade_mean_pct": 0.02
+     },
+     ">=5M": {
+      "n": 585,
+      "hit_pct": 3.76,
+      "lift": 1.36,
+      "trade_mean_pct": -0.35
+     }
+    }
+   },
+   "verdict": [
+    "few",
+    "عينة قليلة"
+   ]
+  },
+  "Q4": {
+   "name": "شراء بيتراكم: فوليوم اليوم ≥ 2× + حصة الشراء ≥ 52% + حركة 24س ≤ 4%",
+   "stats": {
+    "all": {
+     "n": 7595,
+     "coins": 605,
+     "hit_pct": 5.23,
+     "hits": 397,
+     "lift": 1.89,
+     "trade_mean_pct": 0.06,
+     "win_pct": 41.4,
+     "median_run24_pct": 1.72,
+     "median_above_low12_pct": 6.96,
+     "t": 0.31,
+     "days": 1543
+    },
+    "train": {
+     "n": 2323,
+     "coins": 351,
+     "hit_pct": 5.38,
+     "hits": 125,
+     "lift": 1.94,
+     "trade_mean_pct": 0.4,
+     "win_pct": 43.7,
+     "median_run24_pct": 2.04,
+     "median_above_low12_pct": 6.7,
+     "t": 1.35,
+     "days": 612
+    },
+    "holdout": {
+     "n": 5272,
+     "coins": 567,
+     "hit_pct": 5.16,
+     "hits": 272,
+     "lift": 1.86,
+     "trade_mean_pct": -0.09,
+     "win_pct": 40.4,
+     "median_run24_pct": 1.55,
+     "median_above_low12_pct": 7.1,
+     "t": -0.4,
+     "days": 931
+    },
+    "ho_half1": {
+     "n": 2636,
+     "coins": 422,
+     "hit_pct": 5.35,
+     "hits": 141,
+     "lift": 1.93,
+     "trade_mean_pct": 0.23,
+     "win_pct": 43.6,
+     "median_run24_pct": 1.85,
+     "median_above_low12_pct": 7.6,
+     "t": 0.66,
+     "days": 538
+    },
+    "ho_half2": {
+     "n": 2636,
+     "coins": 457,
+     "hit_pct": 4.97,
+     "hits": 131,
+     "lift": 1.79,
+     "trade_mean_pct": -0.42,
+     "win_pct": 37.3,
+     "median_run24_pct": 1.23,
+     "median_above_low12_pct": 6.7,
+     "t": -1.36,
+     "days": 394
+    },
+    "by_year": {
+     "2022": {
+      "n": 918,
+      "hit_pct": 5.23,
+      "trade_mean_pct": -0.62
+     },
+     "2023": {
+      "n": 1405,
+      "hit_pct": 5.48,
+      "trade_mean_pct": 1.06
+     },
+     "2024": {
+      "n": 1607,
+      "hit_pct": 5.66,
+      "trade_mean_pct": 0.69
+     },
+     "2025": {
+      "n": 1375,
+      "hit_pct": 5.45,
+      "trade_mean_pct": -0.35
+     },
+     "2026": {
+      "n": 2290,
+      "hit_pct": 4.63,
+      "trade_mean_pct": -0.49
+     }
+    },
+    "by_liq_daily_usd": {
+     "<1M": {
+      "n": 1477,
+      "hit_pct": 4.4,
+      "lift": 1.59,
+      "trade_mean_pct": 0.15
+     },
+     "1-5M": {
+      "n": 3952,
+      "hit_pct": 5.16,
+      "lift": 1.86,
+      "trade_mean_pct": 0.2
+     },
+     ">=5M": {
+      "n": 2166,
+      "hit_pct": 5.91,
+      "lift": 2.13,
+      "trade_mean_pct": -0.26
+     }
+    }
+   },
+   "verdict": [
+    "no",
+    "مفيش ميزة"
+   ]
+  }
+ }
+}
