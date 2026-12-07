@@ -43,14 +43,14 @@ def load(sym, start, cache):
     df.index = pd.to_datetime(df.t, unit='ms', utc=True)
     return df[['o', 'h', 'l', 'c', 'q']].astype(float)
 
-def triggers(df, up=5, vx=4, min_q=2e6):
+def triggers(df, up=5, vx=4, min_q=2e6, cap=60):
     """The detector trigger on closed 5-min candles: 15-min move >= up% and 15-min quote volume >= vx times its 24h average."""
     c, q = df.c, df.q
     c15 = (c / c.shift(3) - 1) * 100
     q15 = q.rolling(3).sum(); avg15 = q.shift(3).rolling(288).sum() / 96; q24 = q.rolling(288).sum()
     ch24 = (c / c.shift(288) - 1) * 100
     ok = (c15.abs() >= up) & (q15 / avg15.replace(0, np.nan) >= vx) & (q24 >= min_q)
-    ok &= ~((c15 > 0) & (ch24 >= 60))            # the live detector does not chase a long after +60% in a day
+    ok &= ~((c15 > 0) & (ch24 >= cap))           # the live detector does not chase a long after +60% in a day (cap=60); cap is a variant lever
     h1 = df.resample('1h').agg({'h': 'max', 'l': 'min'}); atr1h = (h1.h - h1.l).rolling(14).mean().shift(1)   # previous closed hours only
     df['atr1h'] = atr1h.reindex(df.index, method='ffill')
     idx = np.flatnonzero(ok.values)
@@ -109,7 +109,7 @@ def main():
         df = load(s, (y, m), a.cache)
         if df is not None and len(df) > 288 * 30: data[s] = df; print(f'{s}: {len(df)} candles from {df.index[0].date()}', flush=True)
         else: print(f'{s}: no data', flush=True)
-    TK = lambda v: tuple((v.get('trigger') or {}).get(k, d) for k, d in (('up', 5), ('vx', 4), ('min_q', 2e6)))
+    TK = lambda v: tuple((v.get('trigger') or {}).get(k, d) for k, d in (('up', 5), ('vx', 4), ('min_q', 2e6), ('cap', 60)))
     TT = {}
     for v in cfg['variants']:
         k = TK(v)
