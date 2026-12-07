@@ -1,0 +1,250 @@
+{
+ "app": "sonar-pumps4",
+ "v": 1,
+ "at": "2026-12-07T12:40:59Z",
+ "pairs_loaded": 643,
+ "seconds": 40,
+ "arms": {
+  "A": {
+   "name": "المتأخر لوحده: دخول كامل عند الكاشف المتأخر",
+   "stats": {
+    "all": {
+     "n": 43555,
+     "coins": 605,
+     "mean_per_event_pct": -0.409,
+     "per_capital_pct": -0.409,
+     "capital_per_event": 1.0,
+     "t": -2.6,
+     "days": 1733
+    },
+    "train": {
+     "n": 17158,
+     "coins": 383,
+     "mean_per_event_pct": -0.435,
+     "per_capital_pct": -0.435,
+     "capital_per_event": 1.0,
+     "t": -2.06,
+     "days": 700
+    },
+    "holdout": {
+     "n": 26397,
+     "coins": 571,
+     "mean_per_event_pct": -0.392,
+     "per_capital_pct": -0.392,
+     "capital_per_event": 1.0,
+     "t": -1.78,
+     "days": 1033
+    },
+    "ho_half1": {
+     "n": 13198,
+     "coins": 436,
+     "mean_per_event_pct": -0.162,
+     "per_capital_pct": -0.162,
+     "capital_per_event": 1.0,
+     "t": -0.44,
+     "days": 479
+    },
+    "ho_half2": {
+     "n": 13199,
+     "coins": 503,
+     "mean_per_event_pct": -0.622,
+     "per_capital_pct": -0.622,
+     "capital_per_event": 1.0,
+     "t": -2.61,
+     "days": 555
+    },
+    "by_year": {
+     "2022": {
+      "n": 7855,
+      "per_capital_pct": -0.887
+     },
+     "2023": {
+      "n": 9303,
+      "per_capital_pct": -0.054
+     },
+     "2024": {
+      "n": 10482,
+      "per_capital_pct": 0.217
+     },
+     "2025": {
+      "n": 8800,
+      "per_capital_pct": -1.043
+     },
+     "2026": {
+      "n": 7115,
+      "per_capital_pct": -0.484
+     }
+    }
+   }
+  },
+  "B": {
+   "name": "على مراحل: كشاف بنص حجم، والنص التاني لما المتأخر يأكد",
+   "stats": {
+    "all": {
+     "n": 26237,
+     "coins": 617,
+     "mean_per_event_pct": -0.005,
+     "per_capital_pct": -0.008,
+     "capital_per_event": 0.591,
+     "t": -0.05,
+     "days": 1725
+    },
+    "train": {
+     "n": 10403,
+     "coins": 381,
+     "mean_per_event_pct": 0.148,
+     "per_capital_pct": 0.25,
+     "capital_per_event": 0.589,
+     "t": 1.08,
+     "days": 696
+    },
+    "holdout": {
+     "n": 15834,
+     "coins": 581,
+     "mean_per_event_pct": -0.105,
+     "per_capital_pct": -0.177,
+     "capital_per_event": 0.592,
+     "t": -0.8,
+     "days": 1029
+    },
+    "ho_half1": {
+     "n": 7917,
+     "coins": 442,
+     "mean_per_event_pct": 0.015,
+     "per_capital_pct": 0.025,
+     "capital_per_event": 0.6,
+     "t": 0.07,
+     "days": 531
+    },
+    "ho_half2": {
+     "n": 7917,
+     "coins": 506,
+     "mean_per_event_pct": -0.225,
+     "per_capital_pct": -0.385,
+     "capital_per_event": 0.584,
+     "t": -1.63,
+     "days": 499
+    },
+    "by_year": {
+     "2022": {
+      "n": 4105,
+      "per_capital_pct": -0.297
+     },
+     "2023": {
+      "n": 6298,
+      "per_capital_pct": 0.603
+     },
+     "2024": {
+      "n": 6102,
+      "per_capital_pct": 0.382
+     },
+     "2025": {
+      "n": 4736,
+      "per_capital_pct": -0.898
+     },
+     "2026": {
+      "n": 4996,
+      "per_capital_pct": -0.195
+     }
+    }
+   }
+  },
+  "C": {
+   "name": "الكشاف لوحده بنص حجم",
+   "stats": {
+    "all": {
+     "n": 26237,
+     "coins": 617,
+     "mean_per_event_pct": 0.027,
+     "per_capital_pct": 0.053,
+     "capital_per_event": 0.5,
+     "t": 0.33,
+     "days": 1725
+    },
+    "train": {
+     "n": 10403,
+     "coins": 381,
+     "mean_per_event_pct": 0.141,
+     "per_capital_pct": 0.282,
+     "capital_per_event": 0.5,
+     "t": 1.21,
+     "days": 696
+    },
+    "holdout": {
+     "n": 15834,
+     "coins": 581,
+     "mean_per_event_pct": -0.048,
+     "per_capital_pct": -0.097,
+     "capital_per_event": 0.5,
+     "t": -0.43,
+     "days": 1029
+    },
+    "ho_half1": {
+     "n": 7917,
+     "coins": 442,
+     "mean_per_event_pct": 0.081,
+     "per_capital_pct": 0.163,
+     "capital_per_event": 0.5,
+     "t": 0.43,
+     "days": 531
+    },
+    "ho_half2": {
+     "n": 7917,
+     "coins": 506,
+     "mean_per_event_pct": -0.178,
+     "per_capital_pct": -0.356,
+     "capital_per_event": 0.5,
+     "t": -1.47,
+     "days": 499
+    },
+    "by_year": {
+     "2022": {
+      "n": 4105,
+      "per_capital_pct": -0.256
+     },
+     "2023": {
+      "n": 6298,
+      "per_capital_pct": 0.633
+     },
+     "2024": {
+      "n": 6102,
+      "per_capital_pct": 0.56
+     },
+     "2025": {
+      "n": 4736,
+      "per_capital_pct": -0.849
+     },
+     "2026": {
+      "n": 4996,
+      "per_capital_pct": -0.187
+     }
+    }
+   }
+  }
+ },
+ "confirmed_share_holdout_pct": 18.4,
+ "scout_first_tranche_holdout": {
+  "confirmed": {
+   "n": 2916,
+   "coins": 542,
+   "mean_per_event_pct": 6.037,
+   "per_capital_pct": 6.037,
+   "capital_per_event": 1.0,
+   "t": 12.59,
+   "days": 815
+  },
+  "unconfirmed": {
+   "n": 12918,
+   "coins": 581,
+   "mean_per_event_pct": -1.482,
+   "per_capital_pct": -1.482,
+   "capital_per_event": 1.0,
+   "t": -7.18,
+   "days": 1028
+  }
+ },
+ "verdict": [
+  "no",
+  "مفيش ميزة"
+ ]
+}
