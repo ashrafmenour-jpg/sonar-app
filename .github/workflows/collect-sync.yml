@@ -41,7 +41,7 @@ jobs:
           open('/tmp/want.txt', 'w').write('\n'.join(f['name'] for f in L.get('files', []) if not f['name'].startswith(today)))
           print('collector:', json.dumps(L.get('status'), ensure_ascii=False))
           EOF
-          while read -r n; do [ -n "$n" ] && curl -fsS --max-time 300 "https://ashraf.zedshub.net/c/$n?k=$K" -o "/tmp/collect/$n" || true; done < /tmp/want.txt
+          while read -r n || [ -n "$n" ]; do [ -n "$n" ] && curl -fsS --max-time 300 "https://ashraf.zedshub.net/c/$n?k=$K" -o "/tmp/collect/$n" || true; done < /tmp/want.txt
           ls -la /tmp/collect
       - name: Publish to research-data
         run: |
