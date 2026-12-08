@@ -1,6 +1,6 @@
 {
  "meta": {
-  "at": "2026-12-06T02:34Z",
+  "at": "2026-12-08T09:57Z",
   "usdt_pairs_ever": 776,
   "still_trading": 523,
   "delisted": 253,
@@ -10,55 +10,55 @@
   "futures metrics (OI, long/short, taker)": {
    "BTCUSDT": {
     "first": "2020-09-01",
-    "last": "2026-12-04",
-    "files": 2286
+    "last": "2026-12-07",
+    "files": 2289
    },
    "ETHUSDT": {
     "first": "2021-12-01",
-    "last": "2026-12-04",
-    "files": 1830
+    "last": "2026-12-07",
+    "files": 1833
    },
    "SOLUSDT": {
     "first": "2021-12-01",
-    "last": "2026-12-04",
-    "files": 1830
+    "last": "2026-12-07",
+    "files": 1833
    },
    "DOGEUSDT": {
     "first": "2021-12-01",
-    "last": "2026-12-04",
-    "files": 1830
+    "last": "2026-12-07",
+    "files": 1833
    },
    "LINKUSDT": {
     "first": "2021-12-01",
-    "last": "2026-12-04",
-    "files": 1830
+    "last": "2026-12-07",
+    "files": 1833
    }
   },
   "futures bookDepth (depth bands)": {
    "BTCUSDT": {
     "first": "2023-01-01",
-    "last": "2026-12-04",
-    "files": 1430
+    "last": "2026-12-07",
+    "files": 1433
    },
    "ETHUSDT": {
     "first": "2023-01-01",
-    "last": "2026-12-04",
-    "files": 1431
+    "last": "2026-12-07",
+    "files": 1434
    },
    "SOLUSDT": {
     "first": "2023-01-01",
-    "last": "2026-12-04",
-    "files": 1428
+    "last": "2026-12-07",
+    "files": 1431
    },
    "DOGEUSDT": {
     "first": "2023-01-01",
-    "last": "2026-12-04",
-    "files": 1430
+    "last": "2026-12-07",
+    "files": 1433
    },
    "LINKUSDT": {
     "first": "2023-01-01",
-    "last": "2026-12-04",
-    "files": 1430
+    "last": "2026-12-07",
+    "files": 1433
    }
   },
   "futures fundingRate (monthly)": {
