@@ -1,4 +1,4 @@
-# Binance archive coverage · 2026-12-08T09:57Z
+# Binance archive coverage · 2026-12-08T10:06Z
 
 | series | BTCUSDT | ETHUSDT | SOLUSDT | DOGEUSDT | LINKUSDT |
 |---|---|---|---|---|---|
