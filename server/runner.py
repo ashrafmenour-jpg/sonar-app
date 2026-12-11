@@ -29,6 +29,7 @@ APP_PORT = int(os.environ.get('APP_PORT', '8080'))           # internal only: se
 DASH_PORT = int(os.environ.get('DASH_PORT', '8090'))
 SNAP_MIN = float(os.environ.get('SNAP_MIN', '15'))
 PULL_MIN = float(os.environ.get('PULL_MIN', '20'))
+STALL_MIN = float(os.environ.get('STALL_MIN', '15'))         # no heartbeat for this long → the watchdog restarts the whole runner
 KEEP_DAYS = int(os.environ.get('KEEP_DAYS', '14'))
 CHROME = os.environ.get('CHROME_PATH') or None
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -218,9 +219,10 @@ class Brain:
         if self.viewers: await self.cast(True)
         ST['version'] = web_version(); note(f'Sonar اشتغل على السيرفر (نسخة {ST["version"]})')
     async def stop(self):
-        try: await self.page.evaluate('try { store.flushAll(); } catch (e) {}')
+        # every await here has a time limit: a hung page must never freeze the loop (it did on 9 Dec 2026)
+        try: await asyncio.wait_for(self.page.evaluate('try { store.flushAll(); } catch (e) {}'), 15)
         except Exception: pass
-        try: await self.ctx.close()
+        try: await asyncio.wait_for(self.ctx.close(), 30)
         except Exception: pass
         self.ctx = self.page = self.cdp = None; self.casting = False
 
@@ -280,7 +282,7 @@ class Brain:
                         if runner_updated():   # a newer runner.py arrived with the pull → hand over to it (launch.py starts it again)
                             note('تحديث لبرنامج السيرفر نفسه — بيعيد تشغيل نفسه'); await self.stop(); os._exit(0)
                         if changed:
-                            await self.page.evaluate('try { store.flushAll(); } catch (e) {}')
+                            await asyncio.wait_for(self.page.evaluate('try { store.flushAll(); } catch (e) {}'), 15)
                             await self.page.goto(APP_URL, wait_until='load', timeout=120000); ST['version'] = web_version()
                             await self.send({'t': 'note', 'msg': f'Sonar اتحدّث لنسخة {ST["version"]}'})
                     if time.time() - born > 24 * 3600 and not self.viewers:   # fresh browser once a day, never while you are using it
@@ -290,6 +292,38 @@ class Brain:
             await self.stop(); await asyncio.sleep(10)
 
 BRAIN = Brain()
+
+def kill_children():
+    """SIGKILL every descendant of this process (Playwright's driver and Chromium), found through /proc — no extra packages"""
+    parent = {}
+    for d in os.listdir('/proc'):
+        if not d.isdigit(): continue
+        try: s = open(f'/proc/{d}/stat').read(); parent[int(d)] = int(s[s.rindex(')') + 2:].split()[1])
+        except Exception: pass
+    kids, todo = set(), [os.getpid()]
+    while todo:
+        p = todo.pop()
+        for c, pp in parent.items():
+            if pp == p and c not in kids: kids.add(c); todo.append(c)
+    for c in kids:
+        try: os.kill(c, 9)
+        except Exception: pass
+    return len(kids)
+
+async def watchdog():
+    """Independent of Brain.loop (11 Dec 2026). On 9 Dec the loop froze on an await with no time limit, the heartbeat stopped
+    and nothing noticed for 40 hours (no new paper trades opened). If there is no heartbeat for STALL_MIN minutes this saves
+    what it can, kills Chromium and exits; launch.py starts the runner again."""
+    while True:
+        await asyncio.sleep(60)
+        quiet = time.time() - (ST['last_beat'] or ST['started'])
+        if quiet <= STALL_MIN * 60: continue
+        log(f'WATCHDOG: no heartbeat for {quiet / 60:.0f} min — saving and restarting the runner')
+        try: await asyncio.wait_for(BRAIN.page.evaluate('try { store.flushAll(); } catch (e) {}'), 10)
+        except Exception: pass
+        try: await asyncio.wait_for(BRAIN.ctx.close(), 20)
+        except Exception: pass
+        log(f'WATCHDOG: killed {kill_children()} leftover processes, exiting'); os._exit(1)
 
 def prune():
     cut, day = time.time() - 86400, set()
@@ -527,7 +561,7 @@ async def main():
     async def net_every():
         while True:
             await asyncio.sleep(6 * 3600); await loop.run_in_executor(None, check_net)
-    asyncio.ensure_future(net_every())
+    asyncio.ensure_future(net_every()); asyncio.ensure_future(watchdog())
     async with async_playwright() as pw:
         await BRAIN.loop(pw)
 
