@@ -1,13 +1,13 @@
 {
  "app": "sonar-pumps3",
  "v": 1,
- "at": "2026-12-07T12:19:37Z",
+ "at": "2026-12-13T09:08:28Z",
  "pairs_loaded": 643,
- "seconds": 45,
+ "seconds": 43,
  "control": {
   "holdout_candles": 1297014,
   "hit_pct": 2.769,
-  "trade_mean_pct": -0.446,
+  "trade_mean_pct": -0.517,
   "train_hit_pct": 3.216
  },
  "rules": {
@@ -56,27 +56,27 @@
     "ho_half1": {
      "n": 13198,
      "coins": 436,
-     "hit_pct": 10.08,
-     "hits": 1331,
+     "hit_pct": 10.07,
+     "hits": 1329,
      "lift": 3.64,
-     "trade_mean_pct": -0.15,
+     "trade_mean_pct": -0.16,
      "win_pct": 36.4,
      "median_run24_pct": 7.55,
      "median_above_low12_pct": 15.15,
-     "t": -0.41,
+     "t": -0.43,
      "days": 479
     },
     "ho_half2": {
      "n": 13199,
      "coins": 503,
-     "hit_pct": 12.24,
-     "hits": 1615,
+     "hit_pct": 12.25,
+     "hits": 1617,
      "lift": 4.42,
-     "trade_mean_pct": -0.63,
+     "trade_mean_pct": -0.62,
      "win_pct": 31.2,
-     "median_run24_pct": 8.12,
+     "median_run24_pct": 8.13,
      "median_above_low12_pct": 14.81,
-     "t": -2.66,
+     "t": -2.62,
      "days": 555
     },
     "by_year": {
@@ -418,7 +418,7 @@
     },
     "ho_half1": {
      "n": 625,
-     "coins": 298,
+     "coins": 299,
      "hit_pct": 4.48,
      "hits": 28,
      "lift": 1.62,
@@ -431,13 +431,13 @@
     },
     "ho_half2": {
      "n": 625,
-     "coins": 313,
+     "coins": 312,
      "hit_pct": 6.72,
      "hits": 42,
      "lift": 2.43,
      "trade_mean_pct": 0.43,
      "win_pct": 43.5,
-     "median_run24_pct": 6.82,
+     "median_run24_pct": 6.77,
      "median_above_low12_pct": 10.68,
      "t": 0.65,
      "days": 260
@@ -557,7 +557,7 @@
      "hits": 131,
      "lift": 1.79,
      "trade_mean_pct": -0.42,
-     "win_pct": 37.3,
+     "win_pct": 37.2,
      "median_run24_pct": 1.23,
      "median_above_low12_pct": 6.7,
      "t": -1.36,
