@@ -1,0 +1,46 @@
+name: Council wide test
+# Runs research/council_test.py: the council's one setup (pfd_quick_1r) on every USDT pair ever listed on Binance spot, delisted coins
+# included, with funding — coins that were never used to design the rule. Publishes research/council-latest.json + .md to `research-data`.
+on:
+  workflow_dispatch:
+  schedule: [{ cron: '47 9 * * 0' }]     # every Sunday 11:47 Cairo
+  push:
+    branches: [dev]
+    paths: ['research/council_test.py', '.github/workflows/council.yml']
+permissions:
+  contents: write
+concurrency: { group: council, cancel-in-progress: false }
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 170
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.12' }
+      - run: pip install pandas==2.2.3 numpy==2.1.3
+      - name: 1h candle cache
+        uses: actions/cache@v4
+        with:
+          path: research/cache1h
+          key: candles1h-all-${{ github.run_id }}
+          restore-keys: candles1h-all-
+      - name: Universe (all USDT spot pairs ever listed)
+        run: git fetch -q origin research-data && git show origin/research-data:research/universe.json > /tmp/universe.json
+      - name: Run the test
+        run: python research/council_test.py --universe /tmp/universe.json --out /tmp/out
+      - name: Publish to research-data
+        run: |
+          git config user.name "sonar-research"; git config user.email "sonar-research@users.noreply.github.com"
+          cat /tmp/out/council-latest.md >> $GITHUB_STEP_SUMMARY
+          for i in 1 2 3 4 5; do   # other research jobs push to the same branch: re-read it and retry
+            git fetch -q origin research-data && git checkout -q -B research-data origin/research-data
+            mkdir -p research/history
+            cp /tmp/out/council-latest.json /tmp/out/council-latest.md research/
+            cp /tmp/out/council-latest.json research/history/council-$(date -u +%Y-%m-%d).json
+            git add research/council-latest.json research/council-latest.md research/history
+            git commit -qm "council wide test $(date -u +%Y-%m-%d)" || true
+            git push -q origin research-data && exit 0
+            sleep $((10 * i))
+          done
+          exit 1

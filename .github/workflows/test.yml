@@ -20,6 +20,8 @@ jobs:
       - run: pip install playwright==1.49.1 aiohttp==3.11.11 && playwright install --with-deps chromium
       - name: Smoke test web/index.html
         run: python server/smoke_test.py web
+      - name: Council — same signals and trades as the historical test, and the red-team cases
+        run: pip install pandas==2.2.3 numpy==2.1.3 && python server/test_council.py research
       - name: Server starts and serves the viewer
         run: |
           mkdir -p /tmp/sd
@@ -31,6 +33,7 @@ jobs:
           curl -sf -u sonar:ci http://127.0.0.1:8090/ | grep -q SONAR_MIRROR && echo "fast view ok"
           curl -sf -u sonar:ci http://127.0.0.1:8090/state | head -c 120; echo
           curl -sf -u sonar:ci -o /dev/null -w "live %{http_code}\n" http://127.0.0.1:8090/live
+          test "$(curl -s -u sonar:ci -o /dev/null -w '%{http_code}' http://127.0.0.1:8090/council.json)" = 404 && echo "council route ok (no round yet)"
           grep -q "Sonar اشتغل على السيرفر" /tmp/srv.log
   promote:
     needs: smoke
