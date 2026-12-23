@@ -35,3 +35,9 @@ Owner: Ashraf (Arabic, Egyptian dialect in replies; code comments in English). H
 - The reference is «دستور Sonar» in the plan doc (Sonar — نقد شامل وخطة البناء الجديد); new work goes into Sonar Next, not old Sonar.
 - When reading files: export from the 🌐 server screen; a Mac that slept exports stale training state.
 - Adopted 3 Dec from the external «master prompt» review: a 90-day paper period with pre-written acceptance criteria before any bigger real stake; Monte Carlo / risk-of-ruin on the real account's trades in every Friday review; US news days (FOMC, CPI — `research/macro_dates.json`) tested in the weekly backtest (`report.macro`); daily 1 % / weekly 3 % loss limits with a full stop belong to the Sonar Next risk governor. Rejected: the $1k→$1M target (≈ 3.2× a month), LLM agents taking trade decisions (they have seen the future in training, so they cannot be backtested honestly).
+
+## Sonar Council (23 Dec 2026 — «Sonar لا يقدم أي صفقات … نفذ»)
+- `server/council.py`: the new model beside old Sonar. Seven rule-based agents, ONE setup (`pfd_quick_1r`), paper only, no keys, no orders. `server/collector.py` runs one round every 15 min; state in `/data/council/`; `/council` (page) and `/council.json` (read token or login); the Sonar page shows it on the first screen in the fast view (baked 3.0.62).
+- The setup is a CANDIDATE, not proven (red-team, 23 Dec: best of 127 rules, designed after seeing results). Its pass/stop bars are in `CFG` and were written before the first trade — never loosen them after seeing results. The wide test is `research/council_test.py` (`council.yml` → `research-data:research/council-latest.md`).
+- `python server/test_council.py research` must pass before any change to council.py: it checks that the council's signals and trades are identical to `research/backtest.py`.
+- A new setup enters the council only with its own pre-registered wide test. Real money: never from this code.

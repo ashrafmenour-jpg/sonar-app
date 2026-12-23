@@ -498,6 +498,12 @@ async def h_upload(req):
 def latest(prefix):
     L = sorted(glob.glob(os.path.join(OUT, prefix + '*')), key=os.path.getmtime)
     return L[-1] if L else None
+async def h_council(req):
+    """/council → the council's paper trades (page) · /council.json → its state. Written by server/council.py. Read token or login."""
+    if not (authed(req) or can_read(req)): raise web.HTTPFound('/login')
+    p = os.path.join(DATA, 'council', 'state.json' if req.path.endswith('.json') else 'index.html')
+    if not os.path.isfile(p): return web.Response(text='المجلس لسه ما عملش أول جولة — بيشتغل كل 15 دقيقة', status=404, content_type='text/plain', charset='utf-8')
+    return web.FileResponse(p, headers={'Cache-Control': 'no-store'})
 async def h_file(req):
     if not (authed(req) or can_read(req)): raise web.HTTPFound('/login')
     k = req.match_info['k']
@@ -530,7 +536,7 @@ async def h_status(req):
 <meta http-equiv="refresh" content="60"><title>Sonar · حالة السيرفر</title><style>body{{font-family:system-ui;background:#0b1220;color:#e6edf3;margin:16px}}
 a.b{{display:inline-block;background:#1f6feb;color:#fff;padding:10px 14px;border-radius:10px;margin:4px;text-decoration:none}}
 table{{border-collapse:collapse}}td{{border-bottom:1px solid #223;padding:4px 8px}}</style>
-<h2>{"🟢" if s["alive"] else "🔴"} Sonar على السيرفر</h2><a class="b" href="/">📡 افتح Sonar</a>
+<h2>{"🟢" if s["alive"] else "🔴"} Sonar على السيرفر</h2><a class="b" href="/">📡 افتح Sonar</a><a class="b" href="/council">🧭 صفقات المجلس</a>
 <a class="b" href="/f/diagnosis">🩺 ملف التشخيص</a><a class="b" href="/f/learning">📓 ملف التعلم</a><a class="b" href="/f/all">📦 كل البيانات</a><a class="b" href="/f/errors">⚠️ الأخطاء</a>
 <table>{rows}</table><h3>المنصات من السيرفر</h3><ul>{net}</ul><h3>آخر الأحداث</h3><ul>{notes}</ul></html>'''
     return web.Response(text=page, content_type='text/html')
@@ -552,6 +558,7 @@ async def main():
     app.router.add_route('*', '/login', h_login); app.router.add_get('/', h_fast); app.router.add_get('/live', h_index); app.router.add_get('/ws', h_ws)
     app.router.add_get('/state', h_state)
     app.router.add_post('/upload', h_upload); app.router.add_post('/paper', h_paper); app.router.add_get('/f/{k}', h_file); app.router.add_get('/dl/{n}', h_dl)
+    app.router.add_get('/council', h_council); app.router.add_get('/council.json', h_council)
     app.router.add_get('/c', h_collect); app.router.add_get('/c/{n}', h_collect)
     app.router.add_get('/status', h_status); app.router.add_get('/status.json', h_status); app.router.add_get('/health', h_health)
     app.router.add_get('/{n}', h_asset)

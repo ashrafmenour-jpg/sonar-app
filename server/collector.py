@@ -108,7 +108,21 @@ def prune(keep_days=30):   # the daily files are copied to GitHub (research-data
         if n.endswith('.jsonl.gz') and os.path.getmtime(p) < cut: os.remove(p)
 
 
+def council_loop():
+    """Sonar Council (paper trades only — server/council.py): one round every 15 minutes, 45 s after the quarter hour, in its own
+    process, so a failure there never touches the collector and a new council.py is picked up without a restart"""
+    import subprocess, sys
+    p = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'council.py')
+    while True:
+        time.sleep(900 - time.time() % 900 + 45)
+        if not os.path.exists(p): continue
+        try: subprocess.run([sys.executable, p], timeout=600, env=dict(os.environ, DATA_DIR=DATA))
+        except Exception:
+            with open(os.path.join(OUT, '_error.log'), 'a') as fh: fh.write(datetime.now(timezone.utc).isoformat() + ' council\n' + traceback.format_exc() + '\n')
+
+
 def main():
+    import threading; threading.Thread(target=council_loop, daemon=True).start()
     while True:
         t0 = time.time()
         try: one_round(); prune()
