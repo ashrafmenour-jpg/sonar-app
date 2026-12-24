@@ -21,6 +21,10 @@ def parity():
         ref = [int(c[0].timestamp() * 1000) + H for c in bt.candidates('X', f, ctx, RULE)]
         ok, _ = sc.pump_state(B); mine = [B[i][0] + H for i in range(1, len(B)) if ok[i] and not ok[i - 1]]
         assert ref == mine, (seed, ref, mine); sig += len(ref)
+        for t in ref:                                                         # the cheap pre-filter must never drop a real signal
+            i = (t - T0) // H; d0 = t - t % (24 * H); old = [b for b in B[:i] if d0 - 16 * 24 * H <= b[0] < d0]; last = B[max(0, i - 24):i]
+            if not old: continue
+            w = [d0, max(b[2] for b in old), min(b[3] for b in old)]; assert sc.could_signal({'hi': max(b[2] for b in last), 'lo': min(b[3] for b in last)}, w), (seed, t)
         for t in ref:
             i = (t - T0) // H
             if i + 50 > len(B): continue
@@ -50,9 +54,10 @@ class Fake:
     def __init__(s, B, five, **k): s.B, s.five, s.late, s.fr = B, five, k.get('late', False), k.get('fr', 0.0)
     def bars1h(s, sym, n): return s.B[:-1] if s.late else s.B
     def bars5m(s, sym, n): return s.five
+    def daily(s, sym, n): return [[0, 0, max(b[2] for b in s.B[-384:]), min(b[3] for b in s.B[-384:]), 0]]
     def funding(s, sym, a, b): return s.fr
     def btc_daily(s): return [[i, 0, 0, 0, 400 - i] for i in range(260)]
-    def tickers(s): return [{'sym': 'PUMPUSDT', 'vol': 1e8, 'bid': .9999, 'ask': 1.0001}]
+    def tickers(s): return [{'sym': 'PUMPUSDT', 'vol': 1e8, 'bid': .9999, 'ask': 1.0001, 'hi': 0, 'lo': 0}]
     def snapshot(s, sym): return {'price': s.B[-1][4], 'funding': s.fr}
 
 def redteam():
@@ -68,7 +73,10 @@ def redteam():
     sc.run_round(f, st, hour + 40 * 60_000); c = st['closed'][0]; assert c['why'] == 'target' and abs(c['R'] - (1 - (.2 + 1) / c['stop_pct'])) < 1e-6 and abs(st['equity'] - e - c['R'] * c['risk_usd']) < 1e-9
     st = sc.new_state(); f = Fake(W, []); sc.run_round(f, st, now); sc.run_round(f, st, hour + 51 * H); assert not st['open'] and st['closed'][0]['why'] == 'data'
     assert sc.execution_agent(W, p, sc.CFG, -.02)[1]
-    print('red-team cases: retry late data, no fills before entry, funding charged, delisted coin closed, expensive funding refused')
+    st = sc.new_state(); f = Fake(W, []); sc.run_round(f, st, now, dict(sc.CFG, round_seconds=-1))       # out of time: nothing judged, nothing lost
+    assert not st['open'] and st['scan']['pending'] == 1 and not st['done']; sc.run_round(f, st, now + 60_000); assert len(st['open']) == 1
+    f = Fake(W, []); f.daily = lambda *a: [[0, 0, 1.0, .9, 0]]; st = sc.new_state(); sc.run_round(f, st, now); assert st['scan']['candidates'] == 0 and not st['open']      # a quiet coin costs no download
+    print('red-team cases: retry late data, no fills before entry, funding charged, delisted coin closed, expensive funding refused, time budget, pre-filter')
 
 class Replay:
     """real 5-min mids from the collector → hourly bars; price = mid minus half the spread"""
@@ -81,9 +89,11 @@ class Replay:
         return [[int(k) * H, *map(float, r)] for k, r in zip(d.index[-n:], d.values[-n:])]
     def bars5m(s, sym, n): x = s.P[sym]; x = x[x.index < s.now - 300_000].iloc[-n:]; return [[int(t), v, v, v, v] for t, v in x.items()]
     def funding(s, *a): return 0.0
+    def daily(s, sym, n): x = s.P[sym]; x = x[(x.index < s.now - s.now % (24 * H)) & (x.index >= s.now - s.now % (24 * H) - n * 24 * H)]; return [[0, 0, float(x.max()), float(x.min()), 0]] if len(x) else []
     def btc_daily(s): return [[i, 0, 0, 0, 400 - i] for i in range(260)]                              # regime DOWN over these days, as the weekly test reports
     def last(s, sym): x = s.P[sym]; x = x[x.index <= s.now]; return x.iloc[-1] if len(x) and s.now - x.index[-1] < 12 * 60e3 else None
-    def tickers(s): return [{'sym': k, 'vol': 1e8, 'bid': v * .9999, 'ask': v * 1.0001} for k in s.P if (v := s.last(k))]
+    def day(s, k): x = s.P[k]; return x[(x.index > s.now - 24 * H) & (x.index <= s.now)]
+    def tickers(s): return [{'sym': k, 'vol': 1e8, 'bid': v * .9999, 'ask': v * 1.0001, 'hi': float(s.day(k).max()), 'lo': float(s.day(k).min())} for k in s.P if (v := s.last(k))]
     def snapshot(s, sym): return {'price': s.last(sym) * (1 - s.S.get(sym, 3) / 2e4)}
 
 def replay(pkl):

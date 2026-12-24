@@ -4,8 +4,9 @@ Sonar Council — a small committee of rule-based agents that proposes quick PAP
 
 One setup is allowed to trade: the pump fade in a falling market (`pfd_quick_1r` in research/rules.json).
 It is the only rule out of 127 with a win rate >= 57 % AND a "proven" label after costs (245 trades since 2018: 61.2 %, +0.127R).
-That is a CANDIDATE, not a proven edge: the best of 127 worthless rules would often score as well (t = 2.23), and the test had no funding
-and only 70 alts. This paper run is the real test.
+THE WIDE TEST FAILED (research/council_test.py, 23 Dec 2026, bars written before the result): on 970 trades in 332 coins that were
+never used to design the rule — 54.8 % wins, -0.010R (t -0.33); with funding -0.042R. The 61 % belonged to the 70 hand-picked alts.
+So this is NOT an edge. The council keeps running on paper as an open record of a weak idea; its page says so. Not for real money.
 The council never sends an order, holds no keys and reads public market data only.
 
 Agents, in order; any of them can stop a trade:
@@ -34,7 +35,7 @@ CFG = {
     'day_stop_pct': 1.0, 'week_stop_pct': 3.0,
     'min_pump': 1.70, 'pump_h': 240, 'max_age_h': 120, 'stop_buf_atr': 0.25, 'max_stop_pct': 25.0, 'tp_r': 1.0, 'max_hours': 48,
     'cost_pct': 0.20, 'max_cost_r': 0.15, 'min_volume_usd': 5e6, 'max_spread_bps': 15.0,
-    'max_late_min': 60, 'max_drift_r': 0.25, 'top_n': 220,
+    'max_late_min': 60, 'max_drift_r': 0.25, 'top_n': 220, 'round_seconds': 240,
     # written BEFORE the first trade
     'kill_n': 30, 'kill_mean_r': -0.15, 'pass_n': 200, 'pass_win_pct': 57.0, 'pass_mean_r': 0.05, 'pass_t': 1.65, 'max_dd_r': 12.0,
 }
@@ -88,15 +89,22 @@ def regime_agent(daily):
 
 
 def scout_agent(tickers, cfg=CFG):
-    """tickers: [{sym, vol, bid, ask}] -> symbols worth scanning, most traded first"""
+    """tickers: [{sym, vol, bid, ask, hi, lo}] -> the liquid alts worth watching, most traded first"""
     out = []
     for x in sorted(tickers, key=lambda x: -x['vol']):
         b = base(x['sym'])
         if not x['sym'].endswith('USDT') or b in NOT_COINS or b in MAJORS or x['vol'] < cfg['min_volume_usd']: continue
         mid = (x['bid'] + x['ask']) / 2
         if mid <= 0 or (x['ask'] - x['bid']) / mid * 1e4 > cfg['max_spread_bps']: continue
-        out.append(x['sym'])
+        out.append(x)
     return out[:cfg['top_n']]
+
+
+def could_signal(x, wide, cfg=CFG):
+    """cheap test before the 499-bar download: the hunter needs peak / low >= min_pump with the peak inside the last 5 days and the low
+    inside the 10 days before it, so (highest high / lowest low of the last 16 days) >= min_pump is necessary. Never drops a signal:
+    `wide` = [day, high, low] of the last 16 closed days, x['hi'] / x['lo'] = the last 24 hours from the ticker."""
+    return max(wide[1], x.get('hi') or 0) / max(1e-12, min(wide[2], x.get('lo') or wide[2])) >= cfg['min_pump'] * 0.999
 
 
 def pump_state(B, cfg=CFG):
@@ -225,10 +233,22 @@ def run_round(feed, state, now, cfg=CFG):
             state['open'].remove(t); state['closed'].append(c); state['equity'] += c['R'] * c['risk_usd']
             log(sym=t['sym'], agent='المراجع', text=f"قفلت {c['why']} {c['R']:+.2f}R")
     reg = regime_agent(feed.btc_daily()); state['regime'] = reg; state['review'] = reviewer_agent(state, cfg)
-    hour = now - now % HR; done = state['done']; seen = errors = waiting = 0
+    hour = now - now % HR; day = now - now % (24 * HR); done = state['done']; wide = state.setdefault('wide', {})
+    seen = errors = waiting = cands = pending = 0; t0 = time.monotonic(); late = lambda: time.monotonic() - t0 > cfg['round_seconds']
     if reg['ok'] and now - hour <= cfg['max_late_min'] * 60_000:
-        for sym in scout_agent(feed.tickers(), cfg):
+        coins = scout_agent(feed.tickers(), cfg)
+        for x in coins:                                                      # 1) once a day per coin: its 16-day high and low (one light request)
+            w = wide.get(x['sym'])
+            if w and w[0] == day: continue
+            if late(): pending += 1; continue
+            try: d = feed.daily(x['sym'], 16); wide[x['sym']] = [day, max(k[2] for k in d), min(k[3] for k in d)] if d else [day, 0, 1e18]
+            except Exception as e: errors += 1; state['last_error'] = f"{x['sym']}: {e}"[:160]
+        for x in coins:                                                      # 2) every hour: only the coins that ran enough to be able to signal
+            sym = x['sym']; w = wide.get(sym)
+            if not w or w[0] != day or not could_signal(x, w, cfg): continue
+            cands += 1
             if done.get(sym) == hour: continue                               # each coin is judged once per closed hour, retried until its data is there
+            if late(): pending += 1; continue                                # out of time: the next round (15 min) continues from here
             try:
                 B = feed.bars1h(sym, 499)
                 if not B or B[-1][0] + HR != hour: waiting += 1; continue
@@ -242,8 +262,10 @@ def run_round(feed, state, now, cfg=CFG):
                 state['open'].append(dict(plan, **size, sym=sym, entry_t=now, hour0=hour, from_t=now - now % M5 + M5, sig=sig, regime=reg['regime'], tested=base(sym) in TESTED, obs=observers(snap)))
                 log(sym=sym, agent='المجلس', text=f"شورت ورقي: دخول {plan['entry']:.6g} · وقف {plan['stop']:.6g} · هدف {plan['target']:.6g}")
             except Exception as e: errors += 1; state['last_error'] = f'{sym}: {e}'[:160]
-        state['scan'] = {'t': now, 'coins': seen, 'waiting': waiting, 'errors': errors}
-        if waiting or errors: log(sym='', agent='بيانات', text=f'{waiting + errors} عملة بياناتها ناقصة، هتتعاد الجولة الجاية')
+        for k in [k for k, v in done.items() if v < hour - 3 * HR]: done.pop(k)
+        for k in [k for k, v in wide.items() if v[0] < day - 2 * 24 * HR]: wide.pop(k)
+        state['scan'] = {'t': now, 'watched': len(coins), 'candidates': cands, 'judged': seen, 'waiting': waiting, 'pending': pending, 'errors': errors, 'seconds': round(time.monotonic() - t0)}
+        if waiting or errors or pending: log(sym='', agent='بيانات', text=f'{waiting + errors + pending} عملة لسه ما اتفحصتش، هتتعاد الجولة الجاية')
     state['log'] = state['log'][-300:]; state['t'] = now
     return state
 
@@ -252,17 +274,20 @@ def run_round(feed, state, now, cfg=CFG):
 class Binance:
     U = 'https://fapi.binance.com/fapi/v1/'
     def get(self, p):
-        with urllib.request.urlopen(urllib.request.Request(self.U + p, headers={'User-Agent': 'sonar-council/1'}), timeout=15) as r: return json.load(r)
+        self.n = getattr(self, 'n', 0) + 1
+        with urllib.request.urlopen(urllib.request.Request(self.U + p, headers={'User-Agent': 'sonar-council/1'}), timeout=8) as r: return json.load(r)
     def kl(self, sym, tf, n, ms):
-        now = int(time.time() * 1000); time.sleep(.15)                         # ~220 coins an hour at weight 2 each: far under Binance's limit
+        now = int(time.time() * 1000); time.sleep(.12)                         # a light daily request per coin + ~20 hourly downloads: far under Binance's limit
         return [[k[0]] + [float(x) for x in k[1:5]] for k in self.get(f'klines?symbol={sym}&interval={tf}&limit={n}') if k[0] + ms <= now]
     def bars1h(self, sym, n): return self.kl(sym, '1h', n, HR)
     def bars5m(self, sym, n): return self.kl(sym, '5m', n, M5)
+    def daily(self, sym, n): return self.kl(sym, '1d', n + 1, 24 * HR)[-n:]
     def funding(self, sym, a, b): return sum(float(x['fundingRate']) for x in self.get(f'fundingRate?symbol={sym}&startTime={a}&endTime={b}&limit=100'))   # + = the short receives
     def btc_daily(self): return self.kl('BTCUSDT', '1d', 260, 24 * HR)
     def tickers(self):
-        vol = {x['symbol']: float(x['quoteVolume']) for x in self.get('ticker/24hr')}
-        return [{'sym': x['symbol'], 'vol': vol.get(x['symbol'], 0), 'bid': float(x['bidPrice']), 'ask': float(x['askPrice'])} for x in self.get('ticker/bookTicker')]
+        T = {x['symbol']: x for x in self.get('ticker/24hr')}
+        return [{'sym': x['symbol'], 'vol': float(T[x['symbol']]['quoteVolume']), 'hi': float(T[x['symbol']]['highPrice']), 'lo': float(T[x['symbol']]['lowPrice']),
+                 'bid': float(x['bidPrice']), 'ask': float(x['askPrice'])} for x in self.get('ticker/bookTicker') if x['symbol'] in T]
     def snapshot(self, sym):
         d = self.get(f'depth?symbol={sym}&limit=500'); b, a = [[(float(p), float(q)) for p, q in d[k]] for k in ('bids', 'asks')]; m = (b[0][0] + a[0][0]) / 2
         s = {'price': b[0][0], 'bid1': sum(p * q for p, q in b if p >= m * .99), 'ask1': sum(p * q for p, q in a if p <= m * 1.01)}   # a short sells at the bid
@@ -275,13 +300,14 @@ class Binance:
 def page(st, cfg=CFG):
     E = lambda x: html.escape(str(x)); ts = lambda t: time.strftime('%d/%m %H:%M', time.gmtime(t / 1000)); v = st.get('review') or reviewer_agent(st, cfg); g = st.get('regime') or {}
     op = ''.join(f"<article><h3><bdi>{E(t['sym'])}</bdi> <em>شورت ورقي</em></h3><dl><dt>دخول</dt><dd>{t['entry']:.6g}</dd><dt>وقف</dt><dd>{t['stop']:.6g} ({t['stop_pct']:.1f}%)</dd><dt>هدف</dt><dd>{t['target']:.6g}</dd><dt>حجم</dt><dd>${t['notional']:.0f}</dd></dl>"
-                 f"<p>طلعت {t['sig']['pump_pct']:.0f}% في 10 أيام، والقمة من {t['sig']['age_h']} ساعة. تتقفل بالكتير {ts(t['entry_t'] + t['max_hours'] * HR)} UTC.</p></article>" for t in st['open']) or '<p>مفيش صفقة دلوقتي. الوقوف قرار.</p>'
+                 f"<p>طلعت {t['sig']['pump_pct']:.0f}% في 10 أيام، والقمة من {t['sig']['age_h']} ساعة. تتقفل بالكتير {ts(t['entry_t'] + t['max_hours'] * HR)} UTC.</p></article>" for t in st['open']) or '<p>مفيش صفقة مفتوحة دلوقتي.</p>'
     cl = ''.join(f"<tr><td><bdi>{E(t['sym'])}</bdi><td>{ts(t['exit_t'])}<td>{ {'stop': 'وقف', 'target': 'هدف', 'time': 'وقت', 'data': 'بيانات وقفت'}[t['why']]}<td class={'up' if t['R'] > 0 else 'dn'}><bdi>{t['R']:+.2f}R</bdi>" for t in reversed(st['closed'][-40:]))
     lg = ''.join(f"<li><b>{E(x['agent'])}</b> <bdi>{E(x['sym'])}</bdi> {E(x['text'])} <small>{ts(x['t'])}</small>" for x in reversed(st['log'][-40:]))
     win = '—' if v['win_pct'] is None else f"{v['win_pct']:.0f}%"
     return f"""<!DOCTYPE html><html lang=ar dir=rtl><meta charset=utf-8><meta name=viewport content="width=device-width"><meta http-equiv=refresh content=300><title>مجلس Sonar</title>
 <style>body{{font:16px/1.7 system-ui;margin:0;background:#0d1820;color:#e8eef0}}main{{max-width:820px;margin:auto;padding:24px 16px}}h1{{font-size:26px;margin:0}}h2{{font-size:18px;margin:32px 0 8px}}.s{{display:flex;flex-wrap:wrap;gap:8px 32px;margin-top:16px}}.s b{{display:block;font-size:24px}}article{{background:#152630;border-radius:10px;padding:12px 16px;margin:8px 0}}h3{{margin:0}}em{{font-style:normal;color:#ffb35c;font-size:14px}}dl{{display:grid;grid-template-columns:repeat(4,auto);gap:0 16px;margin:8px 0}}dt{{color:#9db2ba;grid-row:1}}dd{{margin:0}}table{{width:100%;border-collapse:collapse}}td{{padding:6px 0;border-bottom:1px solid #243843}}.up{{color:#5fd6a3}}.dn{{color:#ff8a73}}li{{margin:4px 0}}small,.m{{color:#9db2ba}}</style>
 <main><h1>مجلس Sonar</h1><p>{E(g.get('why', ''))}</p>{'<p class=dn>آخر جولة فشلت: مفيش اتصال ببيانات السوق</p>' if st.get('fatal') else ''}<div class=s><span>النجاح<b>{win}</b></span><span>الصفقات<b>{v['n']}</b></span><span>المتوسط<b><bdi>{v['mean_r']:+.2f}R</bdi></b></span><span>الرصيد الورقي<b>${st['equity']:.0f}</b></span></div>
+<p class=dn>الاختبار الواسع (23 ديسمبر): القاعدة دي على 970 صفقة في 332 عملة جديدة كسبت 55% بمتوسط <bdi>-0.01R</bdi> — يعني مفيش ميزة مثبتة. الصفقات دي للمتابعة على الورق، مش للدخول بفلوس.</p>
 <p class=m>{E(v['verdict'])}. الحكم بعد {cfg['pass_n']} صفقة. منهم {v['tested_n']} على عملات اختبار الـ8 سنين، متوسطهم <bdi>{v['tested_mean_r']:+.2f}R</bdi>. المدى المحتمل للنجاح الحقيقي دلوقتي: {v['ci'][0]:.0f}–{v['ci'][1]:.0f}%.</p>
 <h2>المفتوح</h2>{op}<h2>المقفول</h2><table>{cl}</table><h2>كلام الوكلاء</h2><ul>{lg}</ul><p class=m>ورقي بالكامل: مفيش أوامر حقيقية ولا مفاتيح. آخر تحديث {ts(st.get('t', 0))} UTC.</p></main></html>"""
 
@@ -290,8 +316,11 @@ def main():
     out = os.path.join(os.environ.get('DATA_DIR', '.'), 'council'); os.makedirs(out, exist_ok=True); p = os.path.join(out, 'state.json')
     while True:
         st = json.load(open(p, encoding='utf-8')) if os.path.exists(p) else new_state()
-        try: st = run_round(Binance(), st, int(time.time() * 1000)); st.pop('fatal', None)
+        f = Binance(); t0 = time.time()
+        try: st = run_round(f, st, int(time.time() * 1000)); st.pop('fatal', None)
         except Exception as e: st['fatal'] = str(e)[:200]; print('round failed:', e, file=sys.stderr)
+        st['run'] = {'t': int(time.time() * 1000), 'seconds': round(time.time() - t0), 'requests': getattr(f, 'n', 0), 'ok': 'fatal' not in st}
+        print(time.strftime('%Y-%m-%d %H:%M:%S'), 'council round', json.dumps({k: st.get(k) for k in ('run', 'scan', 'fatal', 'last_error')}, ensure_ascii=False), flush=True)
         for name, body in (('state.json', json.dumps(st, ensure_ascii=False)), ('index.html', page(st))):
             tmp = os.path.join(out, name + '.tmp')
             with open(tmp, 'w', encoding='utf-8') as fh: fh.write(body)

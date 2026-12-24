@@ -16543,6 +16543,51 @@ setTimeout(function () { try {
 } catch (e) { console.warn('3.0.62', e); } }, 9000);
 window.SONAR_WEB = '3.0.62';
 } catch (e) { console.warn("baked 3.0.62", e); }
+/* ===== baked update 3.0.63 ===== */
+try {
+/* Sonar 3.0.63 — fixes for the council card of 3.0.62 (Ashraf, 23 Dec evening: «مفيش صفقات»).
+   1) Inside the Mac / Android apps the page is served by the app itself, so 3.0.62's fetch('/council.json') could never reach the
+      server: the card said «لسه ما عملش أول جولة» for ever. The server now puts the council's state inside the data the apps
+      already load (/f/all → key `council.state`); this block reads it from there, and from /council.json in a browser.
+   2) The wide test of the council's one setup came back the same evening and FAILED (970 trades in 332 coins that were not used to
+      design the rule: 55 % wins, -0.01R). The card now says so instead of «كسب 61%»: paper record only, not for real money.
+   3) The card shows when the council last ran, so a council that stands still is visible.
+   This block replaces 3.0.62's card (window.P3062 = 1 stops it before it starts). Old Sonar's engines and training are untouched. */
+window.P3062 = 1;
+setTimeout(function () { try {
+  if (window.P3063 || !window.SONAR_MIRROR || !window.V21) return;
+  const HR = 36e5, E = x => String(x == null ? '' : x).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c])), P = x => +(+x).toPrecision(5),
+    tm = t => new Date(t).toLocaleString('ar-EG-u-nu-latn', { day: 'numeric', month: 'numeric', hour: '2-digit', minute: '2-digit' }),
+    ago = t => { const m = Math.round((Date.now() - t) / 6e4); return m < 90 ? m + ' دقيقة' : (m / 60).toFixed(1) + ' ساعة'; };
+  const C = window.CNL63 = { st: null, err: null,
+    local() { try { const o = JSON.parse(localStorage.getItem('council.state') || 'null'); return o && o.t ? o : null; } catch (e) { return null; } },
+    async load() { let st = null;
+      if (/^http/.test(location.protocol) && SONAR_MIRROR.src !== 'app') { try { const r = await fetch('/council.json', { cache: 'no-store' }); if (r.ok) st = await r.json(); } catch (e) {} }
+      st = st || this.local(); if (st) { this.st = st; this.err = null; } else this.err = 'حالة المجلس لسه ما وصلتش من السيرفر — جرّب 🔄 تحت بعد شوية';
+      this.put(); },
+    card(t) { const px = (window.S && S.prices && S.prices[t.sym]) || null, r = px ? (t.entry - px) / t.risk : null;
+      return `<div class="v-card" style="border-inline-start:4px solid #e8b04b"><div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap"><b><bdi>${E(t.sym.replace(/USDT$/, ''))}</bdi> · بيع (شورت) · على الورق</b>${r == null ? '' : `<b class="num ${r >= 0 ? 'up21' : 'dn21'}" dir="ltr">${r >= 0 ? '+' : ''}${r.toFixed(2)}R</b>`}</div>
+        <div class="num" style="margin-top:6px;line-height:1.8">دخول <b dir="ltr">${P(t.entry)}</b> · وقف <b dir="ltr">${P(t.stop)}</b> (${(+t.stop_pct).toFixed(1)}%) · هدف <b dir="ltr">${P(t.target)}</b></div>
+        <div class="mu21" style="font-size:12px;line-height:1.7">طلعت ${Math.round(t.sig.pump_pct)}% في 10 أيام والقمة من ${t.sig.age_h} ساعة · دخلت ${tm(t.entry_t)} · تتقفل بالكتير ${tm(t.hour0 + t.max_hours * HR)} · حجم $${Math.round(t.notional)} بمخاطرة ${t.risk_pct}%</div></div>`; },
+    html() { const st = this.st, H = b => `<div class="v-sec" id="cnl62"><h2>🧭 صفقات المجلس <small>على الورق</small></h2>${b}</div>`;
+      if (!st) return H(`<div class="v-card mu21">${E(this.err || 'بحمّل…')}</div>`);
+      const v = st.review || {}, g = st.regime || {}, sc = st.scan || {}, old = Date.now() - st.t > 45 * 6e4, why = { stop: 'وقف', target: 'هدف', time: 'وقت', data: 'بيانات وقفت' };
+      const head = v.n ? `${v.n} صفقة مقفولة · نجاح <b>${Math.round(v.win_pct)}%</b> · متوسط <b dir="ltr">${v.mean_r >= 0 ? '+' : ''}${(+v.mean_r).toFixed(2)}R</b>` : 'لسه مفيش صفقات مقفولة';
+      const open = (st.open || []).map(t => this.card(t)).join('') || `<div class="v-card mu21">مفيش صفقة مفتوحة. ${E(g.why || '')}.${sc.watched ? ` آخر فحص: ${sc.watched} عملة متابَعة، ${sc.candidates} منهم طلعوا كفاية، ومفيش إشارة.` : ''}</div>`;
+      const cl = (st.closed || []).slice(-5).reverse().map(t => `<span style="white-space:nowrap"><bdi>${E(t.sym.replace(/USDT$/, ''))}</bdi> ${why[t.why] || ''} <b class="num ${t.R > 0 ? 'up21' : 'dn21'}" dir="ltr">${t.R > 0 ? '+' : ''}${(+t.R).toFixed(2)}R</b></span>`).join(' · ');
+      return H(`<div class="mu21" style="font-size:12px;margin-bottom:6px">${head} · آخر جولة للمجلس من ${ago(st.t)}</div>
+        ${st.fatal ? `<div class="v-card dn21" style="font-size:13px">⚠️ آخر جولة فشلت: المجلس مش واصل لبيانات السوق</div>` : old ? `<div class="v-card wt21" style="font-size:13px">البيانات دي من ${ago(st.t)} — دوس 🔄 تحت لآخر حالة</div>` : ''}${st.halt ? `<div class="v-card dn21" style="font-size:13px">⛔ المجلس وقف نفسه: ${E(st.halt)}</div>` : ''}
+        <div class="v-list">${open}</div>${cl ? `<div class="mu21" style="font-size:12px;margin-top:6px;line-height:1.8">آخر اللي اتقفل: ${cl}</div>` : ''}
+        <div class="v-card dn21" style="font-size:12.5px;margin-top:8px;line-height:1.8">للمتابعة بس، مش للدخول بفلوس: الاختبار الواسع (970 صفقة على 332 عملة جديدة) طلّع القاعدة دي بنجاح 55% ومتوسط <b dir="ltr">-0.01R</b> — مفيش ميزة مثبتة.</div>`); },
+    put() { try { const w = document.querySelector('#v21-home'); if (!w) return; const old = w.querySelector('#cnl62'); const d = document.createElement('div'); d.innerHTML = this.html(); const el = d.firstElementChild;
+        if (old) old.replaceWith(el); else w.insertBefore(el, w.firstChild); } catch (e) {} } };
+  const h0 = V21.home.bind(V21); V21.home = function () { const v = h0(); try { if (!document.querySelector('#v21-home #cnl62')) C.put(); } catch (e) {} return v; };
+  C.put(); C.load(); setInterval(() => C.load(), 5 * 6e4);
+  try { const r0 = HC.report.bind(HC); HC.report = function () { const o = r0(); try { const s = C.st; o.v3063 = s ? { at: s.t, src: SONAR_MIRROR.src || 'web', regime: (s.regime || {}).regime, open: (s.open || []).length, closed: (s.closed || []).length, review: s.review, halt: s.halt || null, scan: s.scan, run: s.run } : { err: C.err }; } catch (e) {} return o; }; } catch (e) {}
+  window.P3063 = 1;
+} catch (e) { console.warn('3.0.63', e); } }, 9000);
+window.SONAR_WEB = '3.0.63';
+} catch (e) { console.warn("baked 3.0.63", e); }
 </script>
 <div id="ctl" class="ctl" hidden></div>
 </body>

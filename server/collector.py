@@ -116,12 +116,20 @@ def council_loop():
     while True:
         time.sleep(900 - time.time() % 900 + 45)
         if not os.path.exists(p): continue
-        try: subprocess.run([sys.executable, p], timeout=600, env=dict(os.environ, DATA_DIR=DATA))
+        d = os.path.join(DATA, 'council'); lp = os.path.join(d, '_run.log')   # what the last rounds printed — shown in /status.json, so a silent failure is visible
+        try:
+            os.makedirs(d, exist_ok=True)
+            if os.path.exists(lp) and os.path.getsize(lp) > 200_000: os.replace(lp, lp + '.old')
+            with open(lp, 'a', encoding='utf-8') as fh:
+                try: rc = subprocess.run([sys.executable, p], timeout=420, env=dict(os.environ, DATA_DIR=DATA), stdout=fh, stderr=subprocess.STDOUT).returncode
+                except subprocess.TimeoutExpired: rc = 'killed after 420 s'
+                if rc != 0: fh.write(datetime.now(timezone.utc).strftime('%Y-%m-%d %H:%M:%S') + f' council exit: {rc}\n')
         except Exception:
             with open(os.path.join(OUT, '_error.log'), 'a') as fh: fh.write(datetime.now(timezone.utc).isoformat() + ' council\n' + traceback.format_exc() + '\n')
 
 
 def main():
+    os.makedirs(OUT, exist_ok=True)
     import threading; threading.Thread(target=council_loop, daemon=True).start()
     while True:
         t0 = time.time()

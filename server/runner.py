@@ -498,6 +498,19 @@ async def h_upload(req):
 def latest(prefix):
     L = sorted(glob.glob(os.path.join(OUT, prefix + '*')), key=os.path.getmtime)
     return L[-1] if L else None
+def council_state():
+    try: return json.load(open(os.path.join(DATA, 'council', 'state.json'), encoding='utf-8'))
+    except Exception: return None
+def council_status():
+    """for /status.json: did the council's rounds run, and what did they say (23 Dec: it stood still 7 h and nothing showed it)"""
+    s = council_state(); out = {'ok': False, 'msg': 'المجلس لسه ما كتبش أي حالة'}
+    if s:
+        age = time.time() - s.get('t', 0) / 1000
+        out = {'ok': age < 1500 and not s.get('fatal'), 'آخر جولة من': f'{age / 60:.0f} دقيقة', 'السوق': (s.get('regime') or {}).get('regime'), 'جولة': s.get('run'), 'فحص': s.get('scan'),
+               'مفتوح': len(s.get('open') or []), 'مقفول': len(s.get('closed') or []), 'وقف': s.get('halt'), 'fatal': s.get('fatal'), 'last_error': s.get('last_error')}
+    try: out['log'] = open(os.path.join(DATA, 'council', '_run.log'), encoding='utf-8', errors='replace').read()[-700:]
+    except Exception: out['log'] = None
+    return out
 async def h_council(req):
     """/council → the council's paper trades (page) · /council.json → its state. Written by server/council.py. Read token or login."""
     if not (authed(req) or can_read(req)): raise web.HTTPFound('/login')
@@ -512,6 +525,15 @@ async def h_file(req):
     else: p = latest({'diagnosis': 'Sonar-diagnosis', 'learning': 'Sonar-learning', 'all': 'Sonar-all'}.get(k, '§'))
     if not p or not os.path.exists(p): return web.Response(text='لسه مفيش', status=404)
     hd = {} if k in ('errors', 'screen') else {'Content-Disposition': f'attachment; filename="{os.path.basename(p)}"'}
+    if k == 'all':   # the apps' fast view loads this file as its data (their own /state) and cannot reach /council.json, so the council's state rides along as one more key
+        try:
+            c = council_state()
+            if c:
+                o = json.load(open(p, encoding='utf-8'))
+                if isinstance(o.get('keys'), dict):
+                    o['keys']['council.state'] = json.dumps(c, ensure_ascii=False)
+                    r = web.Response(body=json.dumps(o, ensure_ascii=False).encode('utf-8'), content_type='application/json', headers=dict(hd, **{'Cache-Control': 'no-store'})); r.enable_compression(); return r
+        except Exception as e: log(f'council state into /f/all failed: {e}')
     return web.FileResponse(p, headers=hd)
 async def h_dl(req):
     if not authed(req): raise web.HTTPFound('/login')
@@ -524,7 +546,7 @@ def status():
     return {'alive': time.time() - ST['last_beat'] < 180, 'نسخة Sonar': ST['version'] or web_version(),
             'شغال من': f'{(time.time() - ST["started"]) / 3600:.1f} ساعة', 'آخر نبضة': f'{time.time() - ST["last_beat"]:.0f} ث' if ST['last_beat'] else '—',
             'إعادة تشغيل المتصفح': ST['browser_starts'], 'أخطاء آخر ساعة': len(ST['errors_1h']), 'فاتحين دلوقتي': len(BRAIN.viewers),
-            'آخر ملفات': f(ST['last_snap']), 'آخر سحب تحديث': f(ST['last_pull']), 'جامع البيانات': collector_status(), 'net': ST['net'], 'notes': list(ST['notes'])}
+            'آخر ملفات': f(ST['last_snap']), 'آخر سحب تحديث': f(ST['last_pull']), 'جامع البيانات': collector_status(), 'المجلس': council_status(), 'net': ST['net'], 'notes': list(ST['notes'])}
 async def h_status(req):
     if not (authed(req) or (can_read(req) and req.path.endswith('.json'))): raise web.HTTPFound('/login')
     s = status()
