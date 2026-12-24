@@ -47,6 +47,7 @@ def units():
     s = {'t': now}; st = sc.new_state(); assert sc.skeptic_agent('A', {'t': now - 2 * H}, plan, 1, st, now) and sc.skeptic_agent('A', s, plan, 1.02, st, now) and not sc.skeptic_agent('A', s, plan, 1, st, now)
     up = [[i, 0, 0, 0, 100 + i] for i in range(260)]; assert sc.regime_agent(up)['regime'] == 'UP' and not sc.regime_agent(up)['ok']
     dn = [[i, 0, 0, 0, 400 - i] for i in range(260)]; assert sc.regime_agent(dn)['regime'] == 'DOWN' and sc.regime_agent(dn)['ok'] and not sc.regime_agent(dn[:100])['ok']
+    T = [{'sym': k, 'vol': 1e8, 'bid': .9999, 'ask': 1.0001} for k in ('龙虾USDT', 'BTCUSDT', 'NVDAUSDT', 'ARXUSDT', 'ARXUSDC')]; assert [x['sym'] for x in sc.scout_agent(T)] == ['ARXUSDT']
     print('units: sizing, exposure, daily/weekly stops, kill rule, late/drift vetoes, regime OK')
 
 class Fake:

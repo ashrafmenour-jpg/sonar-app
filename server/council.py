@@ -93,7 +93,7 @@ def scout_agent(tickers, cfg=CFG):
     out = []
     for x in sorted(tickers, key=lambda x: -x['vol']):
         b = base(x['sym'])
-        if not x['sym'].endswith('USDT') or b in NOT_COINS or b in MAJORS or x['vol'] < cfg['min_volume_usd']: continue
+        if not x['sym'].isascii() or not x['sym'].endswith('USDT') or b in NOT_COINS or b in MAJORS or x['vol'] < cfg['min_volume_usd']: continue   # non-ASCII tickers (龙虾USDT, 24 Dec) broke the request URL
         mid = (x['bid'] + x['ask']) / 2
         if mid <= 0 or (x['ask'] - x['bid']) / mid * 1e4 > cfg['max_spread_bps']: continue
         out.append(x)
