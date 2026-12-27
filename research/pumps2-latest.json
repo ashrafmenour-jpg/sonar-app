@@ -1,7 +1,7 @@
 {
  "app": "sonar-pumps2",
  "v": 1,
- "at": "2026-12-20T07:16:12Z",
+ "at": "2026-12-27T13:32:07Z",
  "pairs": 465,
  "pool_rows": {
   "train": 4948,
@@ -140,5 +140,5 @@
    "high10_shortR": -0.042
   }
  },
- "seconds": 57
+ "seconds": 50
 }
