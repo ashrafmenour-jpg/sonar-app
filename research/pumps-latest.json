@@ -1,7 +1,7 @@
 {
  "app": "sonar-pumps",
  "v": 1,
- "at": "2026-12-20T05:14:55Z",
+ "at": "2026-12-27T11:26:14Z",
  "pairs_loaded": 664,
  "coin_days": {
   "train": 297970,
@@ -508,10 +508,10 @@
    "trade": "ret_ex",
    "days": 1032,
    "top_mean_pct": -1.06,
-   "random_mean_pct": -0.367,
-   "diff_pct": -0.693,
+   "random_mean_pct": -0.174,
+   "diff_pct": -0.885,
    "t_top": -5.28,
-   "t_diff": -3.29,
+   "t_diff": -4.25,
    "half1_top_pct": -0.944,
    "half2_top_pct": -1.175,
    "verdict": "مفيش ميزة: أقوى 5 مش أحسن من 5 عشوائي بثقة كفاية (أو خسرانين في نص من الفترة)",
@@ -594,18 +594,18 @@
    ]
   },
   "pump50|gbm": {
-   "auc_holdout": 0.678,
-   "top5_hit_pct": 7.98,
+   "auc_holdout": 0.668,
+   "top5_hit_pct": 7.11,
    "base_hit_pct": 1.225,
    "trade": "ret_ex",
    "days": 1032,
-   "top_mean_pct": -0.782,
-   "random_mean_pct": -0.367,
-   "diff_pct": -0.415,
-   "t_top": -3.71,
-   "t_diff": -1.89,
-   "half1_top_pct": -0.963,
-   "half2_top_pct": -0.6,
+   "top_mean_pct": -0.692,
+   "random_mean_pct": -0.174,
+   "diff_pct": -0.518,
+   "t_top": -3.43,
+   "t_diff": -2.49,
+   "half1_top_pct": -0.936,
+   "half2_top_pct": -0.448,
    "verdict": "مفيش ميزة: أقوى 5 مش أحسن من 5 عشوائي بثقة كفاية (أو خسرانين في نص من الفترة)",
    "last_picks": [
     {
@@ -615,28 +615,23 @@
     },
     {
      "day": "2026-10-26",
-     "sym": "RLCUSDT",
-     "ret": -6.04
-    },
-    {
-     "day": "2026-10-26",
      "sym": "DODOUSDT",
      "ret": -10.2
     },
     {
      "day": "2026-10-26",
-     "sym": "SKLUSDT",
-     "ret": 2.08
+     "sym": "GNSUSDT",
+     "ret": -2.47
     },
     {
      "day": "2026-10-26",
-     "sym": "AUDIOUSDT",
-     "ret": 1.22
+     "sym": "RLCUSDT",
+     "ret": -6.04
     },
     {
-     "day": "2026-10-27",
-     "sym": "GNSUSDT",
-     "ret": 1.08
+     "day": "2026-10-26",
+     "sym": "BLURUSDT",
+     "ret": 10.47
     },
     {
      "day": "2026-10-27",
@@ -645,13 +640,8 @@
     },
     {
      "day": "2026-10-27",
-     "sym": "BLURUSDT",
-     "ret": 4.29
-    },
-    {
-     "day": "2026-10-27",
-     "sym": "LSKUSDT",
-     "ret": 24.8
+     "sym": "GNSUSDT",
+     "ret": 1.08
     },
     {
      "day": "2026-10-27",
@@ -659,13 +649,18 @@
      "ret": 0.51
     },
     {
-     "day": "2026-10-28",
-     "sym": "GNSUSDT",
-     "ret": -10.2
+     "day": "2026-10-27",
+     "sym": "AWEUSDT",
+     "ret": 6.56
+    },
+    {
+     "day": "2026-10-27",
+     "sym": "RSRUSDT",
+     "ret": -9.21
     },
     {
      "day": "2026-10-28",
-     "sym": "HAEDALUSDT",
+     "sym": "GNSUSDT",
      "ret": -10.2
     },
     {
@@ -680,7 +675,12 @@
     },
     {
      "day": "2026-10-28",
-     "sym": "SOPHUSDT",
+     "sym": "OGNUSDT",
+     "ret": -10.2
+    },
+    {
+     "day": "2026-10-28",
+     "sym": "ONEUSDT",
      "ret": -10.2
     }
    ]
@@ -692,10 +692,10 @@
    "trade": "ret_ex",
    "days": 1032,
    "top_mean_pct": -1.332,
-   "random_mean_pct": -0.367,
-   "diff_pct": -0.965,
+   "random_mean_pct": -0.174,
+   "diff_pct": -1.157,
    "t_top": -6.45,
-   "t_diff": -4.57,
+   "t_diff": -5.5,
    "half1_top_pct": -1.362,
    "half2_top_pct": -1.301,
    "verdict": "مفيش ميزة: أقوى 5 مش أحسن من 5 عشوائي بثقة كفاية (أو خسرانين في نص من الفترة)",
@@ -779,17 +779,17 @@
   },
   "pump20|gbm": {
    "auc_holdout": 0.653,
-   "top5_hit_pct": 29.47,
+   "top5_hit_pct": 29.72,
    "base_hit_pct": 7.66,
    "trade": "ret_ex",
    "days": 1032,
-   "top_mean_pct": -0.86,
-   "random_mean_pct": -0.367,
-   "diff_pct": -0.493,
-   "t_top": -3.9,
-   "t_diff": -2.14,
-   "half1_top_pct": -0.993,
-   "half2_top_pct": -0.726,
+   "top_mean_pct": -0.818,
+   "random_mean_pct": -0.174,
+   "diff_pct": -0.643,
+   "t_top": -3.73,
+   "t_diff": -2.78,
+   "half1_top_pct": -0.862,
+   "half2_top_pct": -0.773,
    "verdict": "مفيش ميزة: أقوى 5 مش أحسن من 5 عشوائي بثقة كفاية (أو خسرانين في نص من الفترة)",
    "last_picks": [
     {
@@ -809,13 +809,13 @@
     },
     {
      "day": "2026-10-26",
-     "sym": "CVCUSDT",
-     "ret": -0.33
+     "sym": "BMTUSDT",
+     "ret": -10.2
     },
     {
      "day": "2026-10-26",
-     "sym": "TUSDT",
-     "ret": -10.2
+     "sym": "BREVUSDT",
+     "ret": 24.8
     },
     {
      "day": "2026-10-27",
@@ -824,18 +824,13 @@
     },
     {
      "day": "2026-10-27",
-     "sym": "HAEDALUSDT",
-     "ret": 24.8
-    },
-    {
-     "day": "2026-10-27",
      "sym": "BNCBUSDT",
      "ret": -8.16
     },
     {
      "day": "2026-10-27",
-     "sym": "CHIPUSDT",
-     "ret": -10.2
+     "sym": "HAEDALUSDT",
+     "ret": 24.8
     },
     {
      "day": "2026-10-27",
@@ -843,8 +838,23 @@
      "ret": -10.2
     },
     {
+     "day": "2026-10-27",
+     "sym": "CHIPUSDT",
+     "ret": -10.2
+    },
+    {
      "day": "2026-10-28",
      "sym": "HAEDALUSDT",
+     "ret": -10.2
+    },
+    {
+     "day": "2026-10-28",
+     "sym": "BMTUSDT",
+     "ret": -10.2
+    },
+    {
+     "day": "2026-10-28",
+     "sym": "SOPHUSDT",
      "ret": -10.2
     },
     {
@@ -854,17 +864,7 @@
     },
     {
      "day": "2026-10-28",
-     "sym": "SOPHUSDT",
-     "ret": -10.2
-    },
-    {
-     "day": "2026-10-28",
-     "sym": "BMTUSDT",
-     "ret": -10.2
-    },
-    {
-     "day": "2026-10-28",
-     "sym": "MARSCOINUSDT",
+     "sym": "RLCUSDT",
      "ret": -10.2
     }
    ]
@@ -876,10 +876,10 @@
    "trade": "ret_qk",
    "days": 1032,
    "top_mean_pct": -0.596,
-   "random_mean_pct": -0.332,
-   "diff_pct": -0.264,
+   "random_mean_pct": -0.292,
+   "diff_pct": -0.305,
    "t_top": -9.08,
-   "t_diff": -3.87,
+   "t_diff": -4.4,
    "half1_top_pct": -0.55,
    "half2_top_pct": -0.643,
    "verdict": "مفيش ميزة: أقوى 5 مش أحسن من 5 عشوائي بثقة كفاية (أو خسرانين في نص من الفترة)",
@@ -962,25 +962,20 @@
    ]
   },
   "quick5|gbm": {
-   "auc_holdout": 0.566,
-   "top5_hit_pct": 29.38,
+   "auc_holdout": 0.559,
+   "top5_hit_pct": 29.7,
    "base_hit_pct": 21.848,
    "trade": "ret_qk",
    "days": 1032,
-   "top_mean_pct": -0.399,
-   "random_mean_pct": -0.332,
-   "diff_pct": -0.067,
-   "t_top": -5.69,
-   "t_diff": -1.02,
-   "half1_top_pct": -0.448,
-   "half2_top_pct": -0.35,
+   "top_mean_pct": -0.319,
+   "random_mean_pct": -0.292,
+   "diff_pct": -0.028,
+   "t_top": -4.61,
+   "t_diff": -0.43,
+   "half1_top_pct": -0.403,
+   "half2_top_pct": -0.235,
    "verdict": "مفيش ميزة: أقوى 5 مش أحسن من 5 عشوائي بثقة كفاية (أو خسرانين في نص من الفترة)",
    "last_picks": [
-    {
-     "day": "2026-10-26",
-     "sym": "2ZUSDT",
-     "ret": -3.2
-    },
     {
      "day": "2026-10-26",
      "sym": "MITOUSDT",
@@ -988,12 +983,7 @@
     },
     {
      "day": "2026-10-26",
-     "sym": "SNXXBUSDT",
-     "ret": -3.2
-    },
-    {
-     "day": "2026-10-26",
-     "sym": "KORUBUSDT",
+     "sym": "SOPHUSDT",
      "ret": -3.2
     },
     {
@@ -1002,19 +992,24 @@
      "ret": -3.2
     },
     {
-     "day": "2026-10-27",
-     "sym": "MARSCOINUSDT",
-     "ret": 2.21
+     "day": "2026-10-26",
+     "sym": "YBUSDT",
+     "ret": 4.8
     },
     {
-     "day": "2026-10-27",
-     "sym": "2ZUSDT",
+     "day": "2026-10-26",
+     "sym": "KORUBUSDT",
      "ret": -3.2
     },
     {
      "day": "2026-10-27",
-     "sym": "SNXXBUSDT",
+     "sym": "SOPHUSDT",
      "ret": 4.8
+    },
+    {
+     "day": "2026-10-27",
+     "sym": "MARSCOINUSDT",
+     "ret": 2.21
     },
     {
      "day": "2026-10-27",
@@ -1023,8 +1018,13 @@
     },
     {
      "day": "2026-10-27",
-     "sym": "HAEDALUSDT",
+     "sym": "TREEUSDT",
      "ret": 4.8
+    },
+    {
+     "day": "2026-10-27",
+     "sym": "2ZUSDT",
+     "ret": -3.2
     },
     {
      "day": "2026-10-28",
@@ -1033,26 +1033,26 @@
     },
     {
      "day": "2026-10-28",
-     "sym": "MITOUSDT",
-     "ret": -1.84
-    },
-    {
-     "day": "2026-10-28",
      "sym": "TREEUSDT",
      "ret": 4.8
     },
     {
      "day": "2026-10-28",
-     "sym": "SNXXBUSDT",
-     "ret": 4.8
+     "sym": "MITOUSDT",
+     "ret": -1.84
     },
     {
      "day": "2026-10-28",
-     "sym": "SOPHUSDT",
+     "sym": "MEGAUSDT",
+     "ret": 1.96
+    },
+    {
+     "day": "2026-10-28",
+     "sym": "SNXXBUSDT",
      "ret": 4.8
     }
    ]
   }
  },
- "seconds": 80
+ "seconds": 57
 }
