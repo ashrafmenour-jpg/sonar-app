@@ -511,6 +511,21 @@ def council_status():
     try: out['log'] = open(os.path.join(DATA, 'council', '_run.log'), encoding='utf-8', errors='replace').read()[-700:]
     except Exception: out['log'] = None
     return out
+def regime_state():
+    try: return json.load(open(os.path.join(DATA, 'regime', 'state.json'), encoding='utf-8'))
+    except Exception: return None
+def regime_status():
+    """for /status.json: the regime book (server/trendbook.py)"""
+    s = regime_state(); out = {'ok': False, 'msg': 'دفتر حالة السوق لسه ما كتبش أي حالة'}
+    if s: out = {'ok': time.time() - s.get('t', 0) / 1000 < 1800 and not s.get('fatal'), 'آخر جولة من': f"{(time.time() - s.get('t', 0) / 1000) / 60:.0f} دقيقة", 'السوق': s.get('market'), 'فحص': s.get('scan'), 'مفتوح': len(s.get('open') or []),
+                 'مقفول': len(s.get('closed') or []), 'وقف': s.get('halt'), 'fatal': s.get('fatal'), 'last_error': s.get('last_error')}
+    try: out['log'] = open(os.path.join(DATA, 'regime', '_run.log'), encoding='utf-8', errors='replace').read()[-500:]
+    except Exception: out['log'] = None
+    return out
+async def h_regime(req):
+    """/regime.json → the regime book's state (paper). Read token or login."""
+    if not (authed(req) or can_read(req)): raise web.HTTPFound('/login')
+    s = regime_state(); return web.json_response(s, dumps=lambda o: json.dumps(o, ensure_ascii=False)) if s else web.Response(text='no round yet', status=404)
 async def h_council(req):
     """/council → the council's paper trades (page) · /council.json → its state. Written by server/council.py. Read token or login."""
     if not (authed(req) or can_read(req)): raise web.HTTPFound('/login')
@@ -527,11 +542,12 @@ async def h_file(req):
     hd = {} if k in ('errors', 'screen') else {'Content-Disposition': f'attachment; filename="{os.path.basename(p)}"'}
     if k == 'all':   # the apps' fast view loads this file as its data (their own /state) and cannot reach /council.json, so the council's state rides along as one more key
         try:
-            c = council_state()
-            if c:
+            c, g = council_state(), regime_state()
+            if c or g:
                 o = json.load(open(p, encoding='utf-8'))
                 if isinstance(o.get('keys'), dict):
-                    o['keys']['council.state'] = json.dumps(c, ensure_ascii=False)
+                    if c: o['keys']['council.state'] = json.dumps(c, ensure_ascii=False)
+                    if g: o['keys']['regime.state'] = json.dumps(g, ensure_ascii=False)
                     r = web.Response(body=json.dumps(o, ensure_ascii=False).encode('utf-8'), content_type='application/json', headers=dict(hd, **{'Cache-Control': 'no-store'})); r.enable_compression(); return r
         except Exception as e: log(f'council state into /f/all failed: {e}')
     return web.FileResponse(p, headers=hd)
@@ -546,7 +562,7 @@ def status():
     return {'alive': time.time() - ST['last_beat'] < 180, 'نسخة Sonar': ST['version'] or web_version(),
             'شغال من': f'{(time.time() - ST["started"]) / 3600:.1f} ساعة', 'آخر نبضة': f'{time.time() - ST["last_beat"]:.0f} ث' if ST['last_beat'] else '—',
             'إعادة تشغيل المتصفح': ST['browser_starts'], 'أخطاء آخر ساعة': len(ST['errors_1h']), 'فاتحين دلوقتي': len(BRAIN.viewers),
-            'آخر ملفات': f(ST['last_snap']), 'آخر سحب تحديث': f(ST['last_pull']), 'جامع البيانات': collector_status(), 'المجلس': council_status(), 'net': ST['net'], 'notes': list(ST['notes'])}
+            'آخر ملفات': f(ST['last_snap']), 'آخر سحب تحديث': f(ST['last_pull']), 'جامع البيانات': collector_status(), 'المجلس': council_status(), 'دفتر حالة السوق': regime_status(), 'net': ST['net'], 'notes': list(ST['notes'])}
 async def h_status(req):
     if not (authed(req) or (can_read(req) and req.path.endswith('.json'))): raise web.HTTPFound('/login')
     s = status()
@@ -580,7 +596,7 @@ async def main():
     app.router.add_route('*', '/login', h_login); app.router.add_get('/', h_fast); app.router.add_get('/live', h_index); app.router.add_get('/ws', h_ws)
     app.router.add_get('/state', h_state)
     app.router.add_post('/upload', h_upload); app.router.add_post('/paper', h_paper); app.router.add_get('/f/{k}', h_file); app.router.add_get('/dl/{n}', h_dl)
-    app.router.add_get('/council', h_council); app.router.add_get('/council.json', h_council)
+    app.router.add_get('/council', h_council); app.router.add_get('/council.json', h_council); app.router.add_get('/regime.json', h_regime)
     app.router.add_get('/c', h_collect); app.router.add_get('/c/{n}', h_collect)
     app.router.add_get('/status', h_status); app.router.add_get('/status.json', h_status); app.router.add_get('/health', h_health)
     app.router.add_get('/{n}', h_asset)

@@ -16588,6 +16588,62 @@ setTimeout(function () { try {
 } catch (e) { console.warn('3.0.63', e); } }, 9000);
 window.SONAR_WEB = '3.0.63';
 } catch (e) { console.warn("baked 3.0.63", e); }
+/* ===== baked update 3.0.64 ===== */
+try {
+/* Sonar 3.0.64 — two real bugs found in the 28 Dec files, and the card of the regime book:
+   1) The add-on unit («… · تعزيز») vanished. TRN.tick does `open = open.filter(T => !step(T))`; the add-on is pushed into `open` from
+      inside step, and filter() never returns items that were appended while it runs. 90 daily shorts, 1 add-on ever recorded (it came
+      through the gap-replay path). Same for the 3.0.30 / 3.0.35 add-ons. Now whatever step() opens is put back after the filter.
+      The add-on is most of the tested edge (+0.15R → +0.25R), so the live record of these engines was NOT the tested rule.
+   2) Dream put untested strategies live after every restart: the 3.0.19 gate («waits for the historical test») is installed 4.8 s
+      after the page loads, and Dream's hourly evolve could run before it. Now evolve waits for the gate, strategies that slipped
+      through are taken out of the live list (their trades finish normally), and the same idea is written in the journal only once. */
+setTimeout(function () {                                   // after 3.0.25 / 3.0.30 / 3.0.35 (≤ 9 s): they open the add-on in their own step() wrappers
+  const st0 = TRN.step.bind(TRN); let born = [];
+  TRN.step = function () { const L = TRN.st.open, n = L.length; try { return st0.apply(null, arguments); } finally {
+    if (L.length > n && TRN.st.open === L) { const add = L.slice(n).filter(x => !born.includes(x)); if (add.length) { born.push(...add);
+      if (born.length === add.length) Promise.resolve().then(() => { const b = born; born = []; let k = 0; for (const x of b) if (!x.gone && !TRN.st.open.includes(x)) { TRN.st.open.push(x); k++; } if (k) { window.P3064adds = (window.P3064adds || 0) + k; TRN.save(); } }); } } } };
+}, 12000);
+{
+  const ev0 = DREAM.evolve.bind(DREAM); DREAM.evolve = function () { if (!window.P3019) return; return ev0(); };   // 3.0.19 wraps this one: its gate is always outside
+  setTimeout(function () { try {
+    const H = new Set((DREAM.st.held || []).filter(x => x.kind === 'dream').map(x => x.name)), out = DREAM.st.rules.filter(r => r.by === 'auto' && H.has('دريم: ' + r.name));
+    if (out.length) { DREAM.st.rules = DREAM.st.rules.filter(r => !out.includes(r)); DREAM.note(`🧹 شلت ${out.length} استراتيجية دخلت التداول من غير اختبار تاريخي بسبب عطل في بداية التشغيل: ${out.map(r => r.name).join('، ')}`, 'bad'); }
+    const key = x => { const m = /لقيت فكرة استراتيجية جديدة: «([^»]+)»/.exec((x && x.x) || ''); return m && m[1]; };
+    const dd = () => { const seen = new Set(), J = DREAM.st.journal || [], keep = J.filter(x => { const k = key(x); if (!k) return true; if (seen.has(k)) return false; seen.add(k); return true; }); if (keep.length !== J.length) { DREAM.st.journal = keep; return true; } return false; };
+    dd(); const e1 = DREAM.evolve.bind(DREAM); DREAM.evolve = function () { const r = e1(); if (dd()) this.save(); return r; };
+    window.P3064 = { removed: out.map(r => r.name) }; DREAM.save();
+  } catch (e) { console.warn('3.0.64', e); } }, 9500);
+  try { const r0 = HC.report.bind(HC); HC.report = function () { const o = r0(); try { o.v3064 = { addsRescued: window.P3064adds || 0, addsOpen: TRN.st.open.filter(t => /تعزيز$/.test(t.src)).length, dreamRemoved: (window.P3064 || {}).removed || null }; } catch (e) {} return o; }; } catch (e) {}
+}
+/* 3) The regime book (server/trendbook.py) on the first page: a paper trial of the one slow rule that was worth it after the hard test, and only in
+      its own market state (BTC up). It says plainly when no rule has an edge, so «no trades» is an answer and not a silence. */
+setTimeout(function () { try {
+  if (window.RGB64 || !window.SONAR_MIRROR || !window.V21) return;
+  const E = x => String(x == null ? '' : x).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c])), P = x => +(+x).toPrecision(5), sg = x => (x >= 0 ? '+' : '') + (+x).toFixed(2) + 'R',
+    tm = t => new Date(t).toLocaleString('ar-EG-u-nu-latn', { day: 'numeric', month: 'numeric', hour: '2-digit', minute: '2-digit' }), ago = t => { const m = Math.round((Date.now() - t) / 6e4); return m < 90 ? m + ' دقيقة' : (m / 60).toFixed(1) + ' ساعة'; };
+  const G = window.RGB64 = { st: null,
+    async load() { let s = null; if (/^http/.test(location.protocol) && SONAR_MIRROR.src !== 'app') { try { const r = await fetch('/regime.json', { cache: 'no-store' }); if (r.ok) s = await r.json(); } catch (e) {} }
+      if (!s) { try { const o = JSON.parse(localStorage.getItem('regime.state') || 'null'); if (o && o.t) s = o; } catch (e) {} } if (s) this.st = s; this.put(); },
+    card(t) { const px = (window.S && S.prices && S.prices[t.sym]) || t.last, r = px ? (t.entry - px) / t.risk + (t.add ? (t.add - px) / t.risk : 0) : null;
+      return `<div class="v-card" style="border-inline-start:4px solid #2bb3c0"><div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap"><b><bdi>${E(t.sym.replace(/USDT$/, ''))}</bdi> · بيع (شورت) · على الورق</b>${r == null ? '' : `<b class="num ${r >= 0 ? 'up21' : 'dn21'}" dir="ltr">${sg(r)}</b>`}</div>
+        <div class="num" style="margin-top:6px;line-height:1.8">دخول <b dir="ltr">${P(t.entry)}</b> · وقف <b dir="ltr">${P(t.stop)}</b>${t.add ? ` · تعزيز عند <b dir="ltr">${P(t.add)}</b>` : ` (${(+t.stop_pct).toFixed(1)}%)`}</div>
+        <div class="mu21" style="font-size:12px;line-height:1.7">دخلت ${tm(t.entry_t)} · من غير هدف ثابت، الوقف بيتحرك وراها · بالكتير 20 يوم · مخاطرة ${t.risk_pct}%</div></div>`; },
+    html() { const s = this.st, H = b => `<div class="v-sec" id="rgb64"><h2>🚦 دفتر حالة السوق <small>على الورق</small></h2>${b}</div>`; if (!s) return H('<div class="v-card mu21">لسه مستني أول جولة من السيرفر</div>');
+      const m = s.market || {}, v = s.review || {}, old = Date.now() - s.t > 45 * 6e4, op = s.open || [];
+      return H(`<div class="v-card" style="line-height:1.8"><b>${m.on ? '🟢 القاعدة شغالة' : '🟡 مفيش دخول جديد دلوقتي'}</b><div style="font-size:13px">${E(m.why || '')}.</div></div>
+        ${s.fatal ? '<div class="v-card dn21" style="font-size:13px">⚠️ آخر جولة فشلت: مفيش اتصال ببيانات السوق</div>' : old ? `<div class="v-card wt21" style="font-size:13px">البيانات دي من ${ago(s.t)} — دوس 🔄 تحت لآخر حالة</div>` : ''}${s.halt ? `<div class="v-card dn21" style="font-size:13px">⛔ الدفتر وقف نفسه: ${E(s.halt)}</div>` : ''}
+        <div class="v-list">${op.map(t => this.card(t)).join('')}</div>
+        <div class="mu21" style="font-size:12px;margin-top:6px;line-height:1.8">${v.n ? `${v.n} صفقة مقفولة · متوسط <b dir="ltr">${sg(v.mean_r)}</b> · تراجع ${(+v.dd_pct).toFixed(1)}%` : 'لسه مفيش صفقات مقفولة'} · رصيد ورقي $${Math.round(s.equity)} · آخر جولة من ${ago(s.t)}</div>
+        <details style="margin-top:6px"><summary style="cursor:pointer;font-size:13px">ليه القاعدة دي بس؟</summary><div class="mu21" style="font-size:12.5px;line-height:1.9;margin-top:4px">اختبرنا 4 قواعد كانت مكتوبة «مثبتة» على مئات العملات، منها المشطوبة، بعد المصاريف والتمويل. تلاتة سقطوا. الرابعة، الشورت السوينج مع التعزيز، كسبت <b dir="ltr">+0.14R</b> في المتوسط والبيتكوين صاعد وبيصحّح، والدليل لسه مش قاطع. عشان كده هي تجربة على الورق بنص المخاطرة. في السوق النازل أو العرضي ما لقيناش ميزة، فالدفتر بيستنى.</div></details>`); },
+    put() { try { const w = document.querySelector('#v21-home'); if (!w) return; const old = w.querySelector('#rgb64'), keep = old && old.querySelector('details') && old.querySelector('details').open, d = document.createElement('div'); d.innerHTML = this.html(); const el = d.firstElementChild; if (keep) el.querySelector('details').open = true;
+        if (old) old.replaceWith(el); else w.insertBefore(el, w.firstChild); } catch (e) {} } };
+  const h0 = V21.home.bind(V21); V21.home = function () { const r = h0(); try { if (!document.querySelector('#v21-home #rgb64')) G.put(); } catch (e) {} return r; };
+  G.load(); setInterval(() => G.load(), 5 * 6e4);
+  try { const r0 = HC.report.bind(HC); HC.report = function () { const o = r0(); try { const s = G.st; o.regimeBook = s ? { at: s.t, market: s.market, open: (s.open || []).length, closed: (s.closed || []).length, review: s.review, halt: s.halt || null, scan: s.scan } : null; } catch (e) {} return o; }; } catch (e) {}
+} catch (e) { console.warn('3.0.64 card', e); } }, 10000);
+window.SONAR_WEB = '3.0.64';
+} catch (e) { console.warn("baked 3.0.64", e); }
 </script>
 <div id="ctl" class="ctl" hidden></div>
 </body>

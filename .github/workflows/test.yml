@@ -22,6 +22,10 @@ jobs:
         run: python server/smoke_test.py web
       - name: Council — same signals and trades as the historical test, and the red-team cases
         run: pip install pandas==2.2.3 numpy==2.1.3 && python server/test_council.py research
+      - name: Regime book — same signals and trades as its historical test, limits and failure cases
+        run: python server/test_trendbook.py research
+      - name: Regime book — writes a state file even when a round fails
+        run: mkdir -p /tmp/rh && DATA_DIR=/tmp/rh timeout 200 python server/trendbook.py; test -s /tmp/rh/regime/state.json && echo "state written"
       - name: Council — the server hook writes a state file even when a round fails
         run: |
           mkdir -p /tmp/ch && DATA_DIR=/tmp/ch timeout 120 python server/council.py; test -s /tmp/ch/council/state.json && test -s /tmp/ch/council/index.html && echo "state written"
@@ -39,8 +43,8 @@ jobs:
           test "$(curl -s -u sonar:ci -o /dev/null -w '%{http_code}' http://127.0.0.1:8090/council.json)" = 404 && echo "council route ok (no round yet)"
           curl -sf -u sonar:ci http://127.0.0.1:8090/status.json | grep -q '"المجلس"' && echo "council status ok"
           # the apps cannot reach /council.json: the council's state must ride inside /f/all (their /state)
-          mkdir -p /tmp/sd/council /tmp/sd/out && echo '{"t": 1, "open": [], "closed": []}' > /tmp/sd/council/state.json && echo '{"at": "2026-01-01T00:00:00Z", "keys": {"sonarpro.x": "1"}}' > /tmp/sd/out/Sonar-all-2026-01-01_0000.json
-          curl -sf --compressed -u sonar:ci http://127.0.0.1:8090/f/all | python -c "import json,sys; o=json.load(sys.stdin); assert json.loads(o['keys']['council.state'])['t'] == 1 and o['keys']['sonarpro.x'] == '1'; print('council state inside /f/all ok')"
+          mkdir -p /tmp/sd/council /tmp/sd/out && echo '{"t": 1, "open": [], "closed": []}' > /tmp/sd/council/state.json && mkdir -p /tmp/sd/regime && echo '{"t": 2, "open": [], "closed": []}' > /tmp/sd/regime/state.json && echo '{"at": "2026-01-01T00:00:00Z", "keys": {"sonarpro.x": "1"}}' > /tmp/sd/out/Sonar-all-2026-01-01_0000.json
+          curl -sf --compressed -u sonar:ci http://127.0.0.1:8090/f/all | python -c "import json,sys; o=json.load(sys.stdin); assert json.loads(o['keys']['council.state'])['t'] == 1 and json.loads(o['keys']['regime.state'])['t'] == 2 and o['keys']['sonarpro.x'] == '1'; print('council state inside /f/all ok')"
           grep -q "Sonar اشتغل على السيرفر" /tmp/srv.log
   promote:
     needs: smoke

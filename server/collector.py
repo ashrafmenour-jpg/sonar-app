@@ -126,6 +126,17 @@ def council_loop():
                 if rc != 0: fh.write(datetime.now(timezone.utc).strftime('%Y-%m-%d %H:%M:%S') + f' council exit: {rc}\n')
         except Exception:
             with open(os.path.join(OUT, '_error.log'), 'a') as fh: fh.write(datetime.now(timezone.utc).isoformat() + ' council\n' + traceback.format_exc() + '\n')
+        try:   # the regime book (paper — server/trendbook.py): its own process and log, after the council, never blocked by it
+            tp = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'trendbook.py'); d = os.path.join(DATA, 'regime'); lp = os.path.join(d, '_run.log')
+            if os.path.exists(tp):
+                os.makedirs(d, exist_ok=True)
+                if os.path.exists(lp) and os.path.getsize(lp) > 200_000: os.replace(lp, lp + '.old')
+                with open(lp, 'a', encoding='utf-8') as fh:
+                    try: rc = subprocess.run([sys.executable, tp], timeout=300, env=dict(os.environ, DATA_DIR=DATA), stdout=fh, stderr=subprocess.STDOUT).returncode
+                    except subprocess.TimeoutExpired: rc = 'killed after 300 s'
+                    if rc != 0: fh.write(datetime.now(timezone.utc).strftime('%Y-%m-%d %H:%M:%S') + f' regime book exit: {rc}\n')
+        except Exception:
+            with open(os.path.join(OUT, '_error.log'), 'a') as fh: fh.write(datetime.now(timezone.utc).isoformat() + ' regime\n' + traceback.format_exc() + '\n')
 
 
 def main():
