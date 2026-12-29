@@ -111,9 +111,12 @@ def main():
     ap = argparse.ArgumentParser(); ap.add_argument('--universe', required=True); ap.add_argument('--out', default=os.path.join(bt.HERE, 'out')); ap.add_argument('--cache', default=os.path.join(bt.HERE, 'cache1h')); ap.add_argument('--limit', type=int, default=0)
     a = ap.parse_args(); os.makedirs(a.out, exist_ok=True); os.makedirs(a.cache, exist_ok=True); t0 = time.time(); RU = rules()
     U = json.load(open(a.universe))['pairs']; maj = set(bt.UNIVERSE)
-    syms = [s for s in sorted(U) if s.endswith('USDT') and not ct.SKIP.search(s) and s[:-4] not in ct.STABLE]
+    syms = [s for s in sorted(U) if s.endswith('USDT') and not ct.SKIP.search(s) and s[:-4] not in ct.STABLE and U[s] and U[s].get('first') and U[s].get('last')]
     if a.limit: syms = [s for s in syms if s in maj][:a.limit] + [s for s in syms if s not in maj][:a.limit]
-    with cf.ThreadPoolExecutor(12) as ex: list(ex.map(lambda s: ct.load(s, U[s]['first'], U[s]['last'], a.cache) is None, syms + ['BTCUSDT']))   # download first, then compute in processes
+    def fetch(s):
+        try: ct.load(s, U[s]['first'], U[s]['last'], a.cache)
+        except Exception as e: print(f'{s}: {e}', flush=True)               # tried again (and reported) in one()
+    with cf.ThreadPoolExecutor(12) as ex: list(ex.map(fetch, syms))   # download first, then compute in processes
     btc = ct.load('BTCUSDT', U['BTCUSDT']['first'], U['BTCUSDT']['last'], a.cache); ctx = bt.btc_context(btc, pd.Series(np.nan, index=btc.index))
     rows, vol, failed = [], {}, {}
     with cf.ProcessPoolExecutor(os.cpu_count() or 2) as ex:
