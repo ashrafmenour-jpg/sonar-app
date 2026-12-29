@@ -1,12 +1,12 @@
 name: Sonar regime-map test
-# research/trend_test.py: the slow «proven» rules, each only in its market state, on every USDT pair ever listed (delisted included), with
-# funding and the risk governor. Publishes research/trend-latest.json + .md to `research-data`.
+# research/trend_test2.py: the daily swing short + add-on by BTC state, on every USDT-M perp (delisted included), real fills, with
+# funding and the risk governor. Publishes research/trend2-latest.json + .md to `research-data`.
 on:
   workflow_dispatch:
   schedule: [{ cron: '23 13 * * 0' }]     # every Sunday 15:23 Cairo
   push:
     branches: [dev]
-    paths: ['research/trend_test.py', '.github/workflows/trend.yml']
+    paths: ['research/trend_test2.py', '.github/workflows/trend.yml']
 permissions:
   contents: write
 concurrency: { group: trend, cancel-in-progress: false }
@@ -28,17 +28,17 @@ jobs:
       - name: Universe (all USDT spot pairs ever listed)
         run: git fetch -q origin research-data && git show origin/research-data:research/universe.json > /tmp/universe.json
       - name: Run the test
-        run: python research/trend_test.py --universe /tmp/universe.json --out /tmp/out
+        run: python research/trend_test2.py --universe /tmp/universe.json --out /tmp/out   # v2 = the hard version; v1's result stays in research/trend-latest.md
       - name: Publish to research-data
         run: |
           git config user.name "sonar-research"; git config user.email "sonar-research@users.noreply.github.com"
-          cat /tmp/out/trend-latest.md >> $GITHUB_STEP_SUMMARY
+          cat /tmp/out/trend2-latest.md >> $GITHUB_STEP_SUMMARY
           for i in 1 2 3 4 5; do   # other research jobs push to the same branch: re-read it and retry
             git fetch -q origin research-data && git checkout -q -B research-data origin/research-data
             mkdir -p research/history
-            cp /tmp/out/trend-latest.json /tmp/out/trend-latest.md research/
-            cp /tmp/out/trend-latest.json research/history/trend-$(date -u +%Y-%m-%d).json
-            git add research/trend-latest.json research/trend-latest.md research/history
+            cp /tmp/out/trend2-latest.json /tmp/out/trend2-latest.md research/
+            cp /tmp/out/trend2-latest.json research/history/trend2-$(date -u +%Y-%m-%d).json
+            git add research/trend2-latest.json research/trend2-latest.md research/history
             git commit -qm "regime-map test $(date -u +%Y-%m-%d)" || true
             git push -q origin research-data && exit 0
             sleep $((10 * i))
